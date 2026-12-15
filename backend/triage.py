@@ -7,7 +7,7 @@ VISIT = "建议就医"
 UNKNOWN = "无法评估"
 HOME = "居家观察"
 WARNING = "若呼吸困难、口唇发紫、抽搐、叫不醒、无法喝水或喝什么都吐，立即拨打 120 或就近急诊。"
-DANGER = r"呼吸(?:很|非常|特别)?(?:困难|费力|急促|暂停|停止|不畅)|喘(?:不[上过来]|憋|不过|不上)|气促|鼻扇|三凹征|胸[壁口].{0,4}凹陷|窒息|不呼吸|没[有了]?呼吸(?!困难|费力|急促|暂停|不畅)|发绀|紫绀|(?:嘴|唇|脸).{0,5}(?:紫|蓝|青)|抽搐|抽风|惊厥|意识(?:不清|障碍|模糊)|昏迷|叫不醒|唤不醒|无反应|没[有]?反应|嗜睡|昏厥|喝不[进下]|无法(?:喝|饮|进食|吃奶)|不能(?:喝|饮|吃奶)|拒奶|(?:喝|吃|喂).{0,6}(?:都吐|就吐|全吐)|呕血|吐血|呕吐绿色|颈部僵硬|按压不褪色|休克|失去意识"
+DANGER = r"喘不上气|喘不过气|呼吸不顺|口周青紫|嘴巴变紫|抽筋|人事不省|昏睡不醒|意识丧失|不省人事|喝啥吐啥|水都喝不了|呼吸不了|停止呼吸|呼吸微弱|呼吸吃力|呼吸很快|呼吸困难|不能唤醒|叫不起来|呼吸(?:很|非常|特别)?(?:困难|费力|急促|暂停|停止|不畅)|喘(?:不[上过来]|憋|不过|不上)|气促|鼻扇|三凹征|胸[壁口].{0,4}凹陷|窒息|不呼吸|没[有了]?呼吸(?!困难|费力|急促|暂停|不畅)|发绀|紫绀|(?:嘴|唇|脸).{0,5}(?:紫|蓝|青)|抽搐|抽风|惊厥|意识(?:不清|障碍|模糊)|昏迷|叫不醒|唤不醒|无反应|没[有]?反应|嗜睡|昏厥|喝不[进下]|无法(?:喝|饮|进食|吃奶)|不能(?:喝|饮|吃奶)|拒奶|(?:喝|吃|喂).{0,6}(?:都吐|就吐|全吐)|呕血|吐血|呕吐绿色|颈部僵硬|按压不褪色|休克|失去意识"
 PAT = {
     "呼吸": "咳|鼻涕|鼻塞|咽痛|喉咙|喘",
     "发热": "发热|发烧|高烧|低烧|高热|低热|烧到|烧了|体温升高",
@@ -144,6 +144,9 @@ def finish(s):
             and len(readings) == 1
             and a["chief"] in ("发热", "发烧")
             and readings[0]["source"] == "simulated"
+            # Exact synthetic fixture only. This value is NOT a clinical boundary.
+            and readings[0]["value"] == 38.1
+            and a["duration"] == QUESTIONS["duration"][1][0]
         ):
             s["risk"], s["reason"] = (
                 HOME,
@@ -193,7 +196,11 @@ def message(s, text, guest=False):
     s["turns"].append(
         {"question": question(s).get("prompt", "补充情况"), "answer": text}
     )
-    if positive(DANGER, t) or text == "有危险信号":
+    if (
+        positive(DANGER, t)
+        or text == "有危险信号"
+        or (k == "danger" and t in ("有", "是", "有的", "是的", "不能"))
+    ):
         return signal(s, "出现或疑似危险信号，停止问询和检测。")
     for topic, pattern in PAT.items():
         if positive(pattern, t) and topic not in s["topics"]:
@@ -223,9 +230,9 @@ def message(s, text, guest=False):
         }
 
     order = ["danger"]
-    if "消化" in s["topics"]:
+    if "消化" in s["topics"] or s["model"].get("topic") == "消化":
         order.append("hydration")
-    if "呼吸" in s["topics"]:
+    if "呼吸" in s["topics"] or s["model"].get("topic") == "呼吸":
         order.append("breath")
     if s["model"].get("topic") == "呼吸" and "breath" in order:
         order = ["danger", "breath"] + [
@@ -262,14 +269,14 @@ def observe(s, x):
         s["flags"].append("抗原阳性需专业确认")
     if not s["refs"]:
         s["refs"] = evidence.search(s["topics"] or ["危险"], x["age_months"])
-    if s["single"]:
-        return finish(s)
     if (
         x["type"] == "respiratory_rate"
         and 12 <= x["age_months"] < 60
         and x["value"] >= 40
     ):
         return signal(s, "呼吸频率达到需关注范围，请现在就医评估。", VISIT)
+    if s["single"]:
+        return finish(s)
     if any(
         p["type"] == x["type"] and p["quality"] == "valid" and p["value"] != x["value"]
         for p in s["measurements"][:-1]

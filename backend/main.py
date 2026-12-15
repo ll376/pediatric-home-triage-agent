@@ -1,4 +1,31 @@
 import os, time, sys, subprocess, json, threading, secrets
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+
+pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="symptom")
+from contextlib import asynccontextmanager, suppress
+from starlette.concurrency import run_in_threadpool
+
+
+@asynccontextmanager
+async def lifespan(app):
+    async def cleanup():
+        while True:
+            await asyncio.sleep(60)
+            clean()
+
+    task = asyncio.create_task(cleanup())
+    try:
+        yield
+    finally:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
+        pool.shutdown(wait=True, cancel_futures=True)
+        guests.clear()
+        db.engine.dispose()
+
+
 from datetime import date, datetime, timezone, timedelta
 from typing import Literal
 from uuid import uuid4
@@ -12,6 +39,7 @@ from pathlib import Path
 from . import storage as db, triage as t
 
 app = FastAPI(
+    lifespan=lifespan,
     title="小芽 · 合成病例研究 API",
     version="0.1.0",
     description="仅用于合成病例。请求受保护资源时传入 X-Child-ID，访客另传 X-Guest-Token。",
@@ -124,6 +152,7 @@ def guest(auth):
         return None
     with lock:
         g = guests.get(key)
+        clean()
         require(g and g["id"] == cid and time.monotonic() - g["last"] < 1800)
         g["last"] = time.monotonic()
         return g
@@ -377,7 +406,7 @@ def send(eid: str, body: Msg, auth=Auth):
             except HTTPException:
                 pass
 
-        threading.Thread(target=enrich, daemon=True).start()
+        pool.submit(enrich)
     return result
 
 
@@ -400,6 +429,11 @@ def report(eid: str, auth=Auth):
 @app.post(api + "/observations")
 def observe(body: Observation, auth=Auth):
     require(body.child_id == auth[0])
+    require(
+        not isinstance(body.value, str) or body.type in t.IVD,
+        "数值必须使用 JSON number",
+        422,
+    )
 
     def add(s):
         require(s["step"] == "measure", "不在等待检测阶段", 409)
@@ -473,7 +507,8 @@ async def parse(request: Request, auth=Auth):
         data.extend(chunk)
         require(len(data) <= 2000000, "文件上限 2 MB", 413)
     try:
-        result = subprocess.run(
+        result = await run_in_threadpool(
+            subprocess.run,
             [sys.executable, "-I", str(Path(__file__).with_name("parse.py"))],
             input=bytes(data),
             capture_output=True,

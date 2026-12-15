@@ -329,5 +329,77 @@ def test_negation():
 @pytest.fixture(scope="session", autouse=True)
 def cleanup_engine():
     yield
+    from backend.main import pool
+
+    pool.shutdown(wait=True)
     db.engine.dispose()
     tmp.cleanup()
+
+
+@pytest.mark.parametrize(
+    "phrase", ["有", "是的", "不能", "呼吸吃力", "叫不起来", "喝啥吐啥"]
+)
+def test_second_turn_danger(phrase):
+    a = profile()
+    s = msg(a, begin(a), "咳嗽")
+    assert msg(a, s, phrase)["risk"] == t.RED
+
+
+def test_no_general_green_branch():
+    a = profile()
+    assert read(a, flow(a, "发热"), value=43)["risk"] != t.HOME
+    assert (
+        read(a, flow(a, "发热"), source="manual", device_id="manual")["risk"] != t.HOME
+    )
+
+
+def test_parse_valid_documents():
+    import io
+    from PIL import Image
+    from pypdf import PdfWriter
+
+    a = profile()
+    buf = io.BytesIO()
+    Image.new("RGB", (32, 24)).save(buf, "PNG")
+    r = client.post(base + "/parse", headers=a, content=buf.getvalue())
+    assert r.status_code == 200 and r.json()["size"] == [32, 24]
+    writer = PdfWriter()
+    writer.add_blank_page(width=50, height=50)
+    buf = io.BytesIO()
+    writer.write(buf)
+    r = client.post(base + "/parse", headers=a, content=buf.getvalue())
+    assert r.status_code == 200 and r.json()["format"] == "PDF"
+    assert not call("/children/" + a["X-Child-ID"], a)["attachments"]
+
+
+def test_guest_ttl_and_no_cache():
+    import time
+
+    a = profile(guest=True)
+    r = client.post(base + "/encounters", headers=a, json={})
+    assert r.headers["cache-control"] == "no-store"
+    key = a["X-Guest-Token"]
+    guests[key]["last"] = time.monotonic() - 2000
+    call("/status")
+    assert key not in guests
+
+
+def test_history_and_reminder_crud():
+    a = profile()
+    cid = a["X-Child-ID"]
+    p = dict(
+        nickname="合成一号",
+        birth=str(today() - timedelta(days=1400)),
+        sex="女",
+        synthetic=True,
+    )
+    call("/children/" + cid, a, p, "PUT")
+    x = {"at": datetime.now(CN).isoformat(), "text": "合成提醒"}
+    r = call("/records/reminders", a, x)
+    path = "/records/reminders/" + r["id"]
+    call(path, a, {**x, "text": "合成复测"}, "PUT")
+    assert call("/children/" + cid, a)["reminders"][0]["text"] == "合成复测"
+    call(path, a, method="DELETE")
+    assert not call("/children/" + cid, a)["reminders"]
+    call("/records/conditions", a, dict(**x))
+    assert read(a, flow(a, "发热"))["risk"] == t.VISIT

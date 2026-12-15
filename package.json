@@ -1,0 +1,29 @@
+{
+  "name": "pediatric-home-triage-agent",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "lucide-react": "0.542.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "@tailwindcss/vite": "4.1.13",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "prettier": "3.6.2",
+    "tailwindcss": "4.1.13",
+    "typescript": "5.9.2",
+    "vite": "7.3.8"
+  },
+  "overrides": {
+    "tar": "8.1.8"
+  }
+}
