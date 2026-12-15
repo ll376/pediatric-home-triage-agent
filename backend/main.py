@@ -1,0 +1,548 @@
+import asyncio
+import json
+import os
+import secrets
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager, suppress
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from typing import Literal
+from uuid import uuid4
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from . import storage as db
+from . import triage as t
+
+pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="symptom")
+
+
+@asynccontextmanager
+async def lifespan(app):
+    global pool
+    pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="symptom")
+
+    async def cleanup():
+        while True:
+            await asyncio.sleep(60)
+            clean()
+
+    task = asyncio.create_task(cleanup())
+    try:
+        yield
+    finally:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
+        pool.shutdown(wait=True, cancel_futures=True)
+        guests.clear()
+        db.engine.dispose()
+
+
+app = FastAPI(
+    lifespan=lifespan,
+    title="小芽 · 合成病例研究 API",
+    version="0.1.0",
+    description="仅用于合成病例。请求受保护资源时传入 X-Child-ID，访客另传 X-Guest-Token。",
+)
+app.add_middleware(
+    TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
+)
+lock = threading.RLock()
+guests = {}
+CN = timezone(timedelta(hours=8))
+
+
+def today():
+    return datetime.now(CN).date()
+
+
+def uid():
+    return str(uuid4())
+
+
+def require(ok, msg="未找到记录", status=404):
+    if not ok:
+        raise HTTPException(status, msg)
+
+
+@app.middleware("http")
+async def local(request: Request, call_next):
+    origin = request.headers.get("origin")
+    if (
+        origin
+        and origin != f"{request.url.scheme}://{request.headers.get('host')}"
+        or request.headers.get("sec-fetch-site") == "cross-site"
+    ):
+        return JSONResponse({"detail": "仅同源访问"}, 403)
+    if int(request.headers.get("content-length", "0")) > 2100000:
+        return JSONResponse({"detail": "请求过大"}, 413)
+    response = await call_next(request)
+    response.headers.update(
+        {
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer",
+            "X-Frame-Options": "DENY",
+        }
+    )
+    return response
+
+
+@app.exception_handler(RequestValidationError)
+async def validation(request, exc):
+    return JSONResponse({"detail": "请核对必填项、数值、日期及单位"}, 422)
+
+
+class Body(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True,
+        allow_inf_nan=False,
+        str_max_length=500,
+    )
+
+
+class Child(Body):
+    nickname: str = Field(min_length=1, max_length=24)
+    birth: date
+    sex: Literal["男", "女", "未填"] = "未填"
+    height: float | None = Field(None, gt=0)
+    weight: float | None = Field(None, gt=0)
+    synthetic: Literal[True]
+
+
+class Entry(Body):
+    text: str = Field(min_length=1, max_length=200)
+    at: AwareDatetime
+
+
+class Start(Body):
+    single: bool = False
+
+
+class Msg(Body):
+    text: str = Field(min_length=1, max_length=300)
+
+
+class Observation(Body):
+    observation_id: str = Field(min_length=1, max_length=80)
+    child_id: str
+    encounter_id: str
+    device_id: str
+    type: str
+    value: float | str
+    unit: str
+    measured_at: AwareDatetime
+    source: Literal["simulated", "manual", "device"]
+    quality: Literal["valid", "invalid", "unknown"]
+    method: str = Field(min_length=1, max_length=60)
+    metadata: dict[str, str] = Field(default_factory=dict, max_length=10)
+
+
+def owner(x_child_id: str = Header(), x_guest_token: str = Header(default="")):
+    return x_child_id, x_guest_token
+
+
+Auth = Depends(owner)
+
+
+def guest(auth):
+    cid, key = auth
+    if not cid.startswith("guest-"):
+        return None
+    with lock:
+        g = guests.get(key)
+        clean()
+        require(g and g["id"] == cid and time.monotonic() - g["last"] < 1800)
+        g["last"] = time.monotonic()
+        return g
+
+
+def clean():
+    with lock:
+        for key, g in list(guests.items()):
+            if time.monotonic() - g["last"] >= 1800:
+                del guests[key]
+
+
+def child(c, cid):
+    result = db.rows(c, "children", key=cid)
+    require(result)
+    return result[0]
+
+
+def regular(auth, cid):
+    require(auth[0] == cid and not cid.startswith("guest-"))
+
+
+def valid_birth(b):
+    require(
+        0 <= t.age(str(b), today())[0] < 156, "只支持 0 至未满 13 周岁合成病例", 422
+    )
+
+
+api = "/api/v1"
+
+
+@app.get(api + "/status")
+def status():
+    clean()
+    return {
+        "mode": "仅合成病例",
+        "model": os.getenv("MODEL_NAME", "qwen3"),
+        "date": today(),
+        "review": "未临床验证",
+    }
+
+
+@app.get(api + "/public-health")
+def bulletin():
+    """Archived bibliographic record. Never consumed by triage."""
+    return dict(
+        title="中国流感监测周报 · 2025 年第 52 周（第 889 期）",
+        region="全国",
+        period_end="2025-12-28",
+        cached="2026-12-15",
+        expired=True,
+        source="https://www.chinacdc.cn/jksj/jksj04_14249/202512/t20251231_314388.html",
+    )
+
+
+@app.get(api + "/devices")
+def devices():
+    return db.devices
+
+
+@app.get(api + "/evidence")
+def evidence():
+    with db.engine.connect() as c:
+        return db.rows(c, "evidence_sources")
+
+
+@app.get(api + "/children")
+def children():
+    with db.engine.connect() as c:
+        return db.rows(c, "children")
+
+
+@app.post(api + "/children")
+def create(body: Child):
+    valid_birth(body.birth)
+    data = dict(id=uid(), **body.model_dump(mode="json"))
+    with lock, db.engine.begin() as c:
+        db.put(c, "children", data["id"], data)
+    return data
+
+
+@app.put(api + "/children/{cid}")
+def edit(cid: str, body: Child, auth=Auth):
+    regular(auth, cid)
+    valid_birth(body.birth)
+    data = dict(id=cid, **body.model_dump(mode="json"))
+    with lock, db.engine.begin() as c:
+        child(c, cid)
+        db.put(c, "children", cid, data)
+    return data
+
+
+@app.delete(api + "/children/{cid}")
+def erase(cid: str, auth=Auth):
+    regular(auth, cid)
+    with lock, db.engine.begin() as c:
+        require(db.remove(c, "children", cid))
+    return {"deleted": True}
+
+
+@app.get(api + "/children/{cid}")
+def export(cid: str, auth=Auth):
+    regular(auth, cid)
+    with db.engine.connect() as c:
+        return {
+            "child": child(c, cid),
+            **{name: db.rows(c, name, cid) for name in db.owned},
+        }
+
+
+@app.post(api + "/records/{kind}")
+@app.put(api + "/records/{kind}/{rid}")
+def record(kind: str, body: Entry, rid: str = "", auth=Auth):
+    cid = auth[0]
+    regular(auth, cid)
+    require(kind in db.kinds)
+    with lock, db.engine.begin() as c:
+        child(c, cid)
+        if rid:
+            require(db.rows(c, kind, cid, rid))
+        item = dict(id=rid or uid(), child_id=cid, **body.model_dump(mode="json"))
+        db.put(c, kind, item["id"], item, cid)
+    return item
+
+
+@app.delete(api + "/records/{kind}/{rid}")
+def delete_record(kind: str, rid: str, auth=Auth):
+    regular(auth, auth[0])
+    require(kind in db.kinds)
+    with lock, db.engine.begin() as c:
+        require(db.remove(c, kind, rid, auth[0]))
+    return {"deleted": True}
+
+
+@app.post(api + "/guests")
+def new_guest(body: Child):
+    valid_birth(body.birth)
+    clean()
+    key = secrets.token_urlsafe(32)
+    cid = "guest-" + uid()
+    with lock:
+        require(len(guests) < 100, "访客会话过多", 429)
+        guests[key] = dict(
+            id=cid, birth=str(body.birth), last=time.monotonic(), cases={}
+        )
+    return dict(id=cid, token=key)
+
+
+@app.delete(api + "/guests")
+def exit_guest(auth=Auth):
+    with lock:
+        require(guest(auth))
+        del guests[auth[1]]
+    return {"deleted": True}
+
+
+def view(s):
+    return {**s, **t.question(s)}
+
+
+@app.post(api + "/encounters")
+def begin(body: Start, auth=Auth):
+    cid = auth[0]
+    eid = uid()
+    with lock:
+        g = guest(auth)
+        if g:
+            g["cases"][eid] = s = t.start(
+                cid, eid, g["birth"], today(), body.single, []
+            )
+        else:
+            with db.engine.begin() as c:
+                profile = child(c, cid)
+                valid_birth(profile["birth"])
+                history = [
+                    r["text"] for kind in db.kinds[:4] for r in db.rows(c, kind, cid)
+                ]
+                s = t.start(cid, eid, profile["birth"], today(), body.single, history)
+                db.put(c, "encounters", eid, s, cid)
+        return view(s)
+
+
+def change(auth, eid, action=None, obs=None):
+    from copy import deepcopy
+
+    cid = auth[0]
+    with lock:
+        g = guest(auth)
+        if g:
+            require(eid in g["cases"])
+            s = deepcopy(g["cases"][eid])
+            if obs:
+                require(
+                    all(
+                        r["observation_id"] != obs.observation_id
+                        for case in g["cases"].values()
+                        for r in case["measurements"]
+                    ),
+                    "重复事件",
+                    409,
+                )
+            if action:
+                action(s)
+            g["cases"][eid] = s
+        else:
+            with db.engine.begin() as c:
+                cases = db.rows(c, "encounters", cid, eid)
+                require(cases)
+                s = cases[0]
+                if obs:
+                    require(
+                        not db.rows(c, "observations", key=obs.observation_id),
+                        "重复事件",
+                        409,
+                    )
+                if action:
+                    action(s)
+                    if obs:
+                        db.put(
+                            c,
+                            "observations",
+                            obs.observation_id,
+                            s["measurements"][-1],
+                            cid,
+                        )
+                    db.put(c, "encounters", eid, s, cid)
+                    if s["report"]:
+                        db.put(
+                            c,
+                            "reports",
+                            eid,
+                            dict(id=eid, child_id=cid, **s["report"]),
+                            cid,
+                        )
+        return view(s)
+
+
+@app.get(api + "/encounters/{eid}")
+def current(eid: str, auth=Auth):
+    return change(auth, eid)
+
+
+@app.post(api + "/encounters/{eid}/messages")
+def send(eid: str, body: Msg, auth=Auth):
+    result = change(
+        auth, eid, lambda s: t.message(s, body.text, auth[0].startswith("guest-"))
+    )
+    if result["step"] == "danger" and result["model"]["status"] == "后台识别中":
+
+        def enrich():
+            outcome = t.evidence.classify(body.text, result["refs"])
+
+            def apply(case):
+                case["model"] = outcome
+                if (
+                    outcome.get("topic") in t.PAT
+                    and outcome["topic"] not in case["topics"]
+                    and not case["report"]
+                ):
+                    case["flags"].append("模型与规则不一致，需核实")
+
+            try:
+                change(auth, eid, apply)
+            except HTTPException:
+                pass
+
+        pool.submit(enrich)
+    return result
+
+
+@app.post(api + "/encounters/{eid}/finish")
+def finish(eid: str, auth=Auth):
+    def stop(s):
+        require(s["step"] == "measure", "尚未完成安全筛查", 409)
+        t.finish(s)
+
+    return change(auth, eid, stop)
+
+
+@app.get(api + "/encounters/{eid}/report")
+def report(eid: str, auth=Auth):
+    s = change(auth, eid)
+    require(s["report"], "报告尚未生成", 409)
+    return s["report"]
+
+
+@app.post(api + "/observations")
+def observe(body: Observation, auth=Auth):
+    require(body.child_id == auth[0])
+    require(
+        not isinstance(body.value, str) or body.type in t.IVD,
+        "数值必须使用 JSON number",
+        422,
+    )
+
+    def add(s):
+        require(s["step"] == "measure", "不在等待检测阶段", 409)
+        x = body.model_dump(mode="json")
+        day = body.measured_at.astimezone(CN).date()
+        m, days = t.age(s["birth"], day)
+        require(
+            body.measured_at <= datetime.now(CN)
+            and str(day) == s["date"]
+            and 0 <= m < 156,
+            "仅接收本次预检当日且不晚于当前的测量",
+            422,
+        )
+        x.update(age_months=m, age_days=days)
+        if body.source == "manual":
+            require(body.device_id == "manual", "手动来源不匹配", 422)
+        else:
+            d = next(
+                (
+                    d
+                    for d in db.devices
+                    if d["id"] == body.device_id and d["source"] == body.source
+                ),
+                None,
+            )
+            require(
+                d and d["connected"] and body.metadata.get("connection") != "offline",
+                "设备未连接或未注册",
+                409,
+            )
+            require(
+                d["min_month"] <= m < d["max_exclusive"] and body.type in d["types"],
+                "设备不适用于当前年龄或类型",
+                422,
+            )
+        if body.type in t.IVD:
+            require(
+                body.source == "manual"
+                and body.unit == "定性"
+                and body.value in ["阳性", "阴性", "无效", "未测"]
+                and all(
+                    body.metadata.get(k, "").strip()
+                    for k in ["kit", "sample", "age", "ifu"]
+                ),
+                "请补齐试剂信息，仅允许手动定性记录",
+                422,
+            )
+            if body.value in ["无效", "未测"]:
+                x["quality"] = "invalid"
+        else:
+            require(
+                t.UNITS.get(body.type) == body.unit
+                and isinstance(body.value, float)
+                and body.value > 0
+                and (body.type != "spo2" or body.value <= 100),
+                "请核对类型、单位和数值格式",
+                422,
+            )
+        t.observe(s, x)
+
+    return change(auth, body.encounter_id, add, body)
+
+
+@app.post(api + "/parse")
+async def parse(request: Request, auth=Auth):
+    regular(auth, auth[0])
+    with db.engine.connect() as c:
+        child(c, auth[0])
+    data = bytearray()
+    async for chunk in request.stream():
+        data.extend(chunk)
+        require(len(data) <= 2000000, "文件上限 2 MB", 413)
+    try:
+        result = await run_in_threadpool(
+            subprocess.run,
+            [sys.executable, "-I", str(Path(__file__).with_name("parse.py"))],
+            input=bytes(data),
+            capture_output=True,
+            timeout=5,
+            check=True,
+        )
+        return json.loads(result.stdout)
+    except (subprocess.SubprocessError, ValueError):
+        raise HTTPException(422, "无法安全解析该文件")
+
+
+if Path("dist").is_dir():
+    app.mount("/", StaticFiles(directory="dist", html=True), name="web")
