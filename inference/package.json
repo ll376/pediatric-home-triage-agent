@@ -1,0 +1,1 @@
+{"name":"local-triage-inference","private":true,"type":"module","dependencies":{"node-llama-cpp":"3.14.2","@node-llama-cpp/win-x64":"3.14.2"}}
