@@ -1,19 +1,21 @@
-from sqlalchemy import (
-    create_engine,
-    MetaData,
-    Table,
-    Column,
-    String,
-    JSON,
-    ForeignKey,
-    event,
-    select,
-    delete,
-    insert,
-    update,
-)
 import os
 from pathlib import Path
+
+from sqlalchemy import (
+    JSON,
+    Column,
+    ForeignKey,
+    MetaData,
+    String,
+    Table,
+    create_engine,
+    delete,
+    event,
+    insert,
+    select,
+    update,
+)
+
 from .evidence import catalog
 from .triage import UNITS
 

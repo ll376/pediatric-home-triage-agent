@@ -403,3 +403,26 @@ def test_history_and_reminder_crud():
     assert not call("/children/" + cid, a)["reminders"]
     call("/records/conditions", a, dict(**x))
     assert read(a, flow(a, "发热"))["risk"] == t.VISIT
+
+
+def test_public_health_never_enters_report():
+    data = call("/public-health")
+    assert data["expired"] and data["region"] == "全国"
+    a = profile()
+    assert data["title"] not in str(msg(a, begin(a), "没有意识")["report"])
+
+
+def test_respiratory_boundary_abstention():
+    a = profile()
+    assert (
+        read(a, begin(a, True), type="respiratory_rate", unit="次/分钟", value=40)[
+            "risk"
+        ]
+        == t.UNKNOWN
+    )
+    assert (
+        read(a, begin(a, True), type="respiratory_rate", unit="次/分钟", value=41)[
+            "risk"
+        ]
+        == t.VISIT
+    )

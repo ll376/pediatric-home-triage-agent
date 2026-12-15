@@ -1,9 +1,10 @@
 """Run a real, local end-to-end smoke test against the running application."""
 
-import time
 import json
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
+
 import httpx
 
 

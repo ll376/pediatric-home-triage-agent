@@ -51,7 +51,9 @@ if($Rebuild -or !(Test-Path .runtime\installed) -or (Get-Content .runtime\instal
  Invoke-ProjectNpm run build
  Set-Content .runtime\installed $stamp -Encoding ASCII
 }
-if(!(Test-Path dist\index.html)){Invoke-ProjectNpm run build}
+$inputs=Get-ChildItem web -File -Recurse
+$inputs+=Get-Item index.html,vite.config.ts
+if(!(Test-Path dist\index.html) -or ($inputs | Where-Object LastWriteTime -gt (Get-Item dist\index.html).LastWriteTime)){Invoke-ProjectNpm run build}
 $model=$null
 if($RulesOnly){$env:MODEL_URL="http://127.0.0.1:1/v1"}
 elseif(!$env:MODEL_URL -and !(Test-Endpoint "http://127.0.0.1:18085/health")){

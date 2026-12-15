@@ -156,6 +156,7 @@ function App() {
     [kind, group] = useState("conditions"),
     [entry, write] = useState<Row>({}),
     [parsed, file] = useState<Row>({}),
+    [bulletin, news] = useState<Row>({}),
     [now, tick] = useState(Date.now()),
     [sound, voice] = useState(false),
     [trend, graph] = useState("temperature");
@@ -238,6 +239,7 @@ function App() {
     run(async () => {
       hardware(await api("/devices"));
       await load();
+      news(await api("/public-health"));
     });
     const timer = setInterval(() => tick(Date.now()), 15000);
     return () => clearInterval(timer);
@@ -1184,6 +1186,17 @@ function App() {
           {page === "设置" && (
             <section className="box">
               <h2>运行与隐私</h2>
+              {bulletin.title && (
+                <p>
+                  <a href={bulletin.source} rel="noreferrer" target="_blank">
+                    {bulletin.title}
+                  </a>
+                  <small>
+                    {bulletin.region} · {bulletin.cached} 缓存 ·
+                    已过期，仅供查阅，不代表本地流行情况，不参与评估。
+                  </small>
+                </p>
+              )}
               <p>
                 仅限本机合成数据。档案保存在本机
                 SQLite，未加密。访客使用内存，不上传文件，不使用模型，不保存历史。

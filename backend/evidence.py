@@ -1,10 +1,11 @@
 """Only bibliographic metadata and original topic labels are indexed."""
 
-import sqlite3
-import os
-import time
-import httpx
 import json
+import os
+import sqlite3
+import time
+
+import httpx
 
 SOURCES = [
     (

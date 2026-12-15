@@ -1,6 +1,11 @@
 """Short-lived child process. Extract a small set of candidates only."""
 
-import io, sys, re, json, warnings
+import io
+import json
+import re
+import sys
+import warnings
+
 from PIL import Image
 from pypdf import PdfReader
 

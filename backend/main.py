@@ -1,14 +1,37 @@
-import os, time, sys, subprocess, json, threading, secrets
 import asyncio
+import json
+import os
+import secrets
+import subprocess
+import sys
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager, suppress
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from typing import Literal
+from uuid import uuid4
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from . import storage as db
+from . import triage as t
 
 pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="symptom")
-from contextlib import asynccontextmanager, suppress
-from starlette.concurrency import run_in_threadpool
 
 
 @asynccontextmanager
 async def lifespan(app):
+    global pool
+    pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="symptom")
+
     async def cleanup():
         while True:
             await asyncio.sleep(60)
@@ -25,18 +48,6 @@ async def lifespan(app):
         guests.clear()
         db.engine.dispose()
 
-
-from datetime import date, datetime, timezone, timedelta
-from typing import Literal
-from uuid import uuid4
-from fastapi import FastAPI, HTTPException, Header, Request, Depends
-from fastapi.responses import JSONResponse
-from fastapi.exceptions import RequestValidationError
-from fastapi.staticfiles import StaticFiles
-from starlette.middleware.trustedhost import TrustedHostMiddleware
-from pydantic import BaseModel, Field, ConfigDict, AwareDatetime
-from pathlib import Path
-from . import storage as db, triage as t
 
 app = FastAPI(
     lifespan=lifespan,
@@ -193,6 +204,19 @@ def status():
         "date": today(),
         "review": "未临床验证",
     }
+
+
+@app.get(api + "/public-health")
+def bulletin():
+    """Archived bibliographic record. Never consumed by triage."""
+    return dict(
+        title="中国流感监测周报 · 2025 年第 52 周（第 889 期）",
+        region="全国",
+        period_end="2025-12-28",
+        cached="2026-12-15",
+        expired=True,
+        source="https://www.chinacdc.cn/jksj/jksj04_14249/202512/t20251231_314388.html",
+    )
 
 
 @app.get(api + "/devices")
