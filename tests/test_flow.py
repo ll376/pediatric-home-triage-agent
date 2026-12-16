@@ -7,7 +7,7 @@ tmp = tempfile.TemporaryDirectory()
 os.environ["TRIAGE_DB"] = tmp.name + "/unit.db"
 os.environ["MODEL_URL"] = "http://127.0.0.1:1/v1"
 from backend.main import app, db, t, today, CN, guests
-from backend import evidence
+from backend import provider
 
 client = TestClient(app)
 base = "/api/v1"
@@ -251,6 +251,7 @@ def test_model_fault(monkeypatch, mode):
             200,
             request=httpx.Request("POST", "http://localhost"),
             json={
+                "usage": {"total_tokens": 10},
                 "choices": [
                     {
                         "message": {
@@ -259,12 +260,13 @@ def test_model_fault(monkeypatch, mode):
                             else '{"topic":"发热","risk":"安全"}'
                         }
                     }
-                ]
+                ],
             },
         )
 
-    monkeypatch.setattr(httpx.Client, "post", fake)
-    assert "不可用" in evidence.classify("测试", [{"id": "CN"}])["status"]
+    monkeypatch.setattr(httpx.Client, "request", fake)
+    monkeypatch.setattr(provider, "local_disabled", lambda cfg: False)
+    assert "不可用" in provider.probe("")["status"]
 
 
 def test_isolation_delete():
@@ -402,6 +404,8 @@ def test_history_and_reminder_crud():
     call(path, a, method="DELETE")
     assert not call("/children/" + cid, a)["reminders"]
     call("/records/conditions", a, dict(**x))
+    assert read(a, flow(a, "发热"))["risk"] == t.HOME
+    call("/records/conditions", a, {**x, "text": "免疫缺陷"})
     assert read(a, flow(a, "发热"))["risk"] == t.VISIT
 
 

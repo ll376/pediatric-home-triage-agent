@@ -1,68 +1,30 @@
+"""Event-driven orchestration. Decisions commit before optional inference."""
+
 import re
-from datetime import date
+from . import tools as tx, planner, safety
+from .safety import RED, HOME, VISIT, UNKNOWN, IVD, UNITS, age, WARNING
 
-from . import evidence
-
-RED = "紧急就医"
-VISIT = "建议就医"
-UNKNOWN = "无法评估"
-HOME = "居家观察"
-WARNING = "若呼吸困难、口唇发紫、抽搐、叫不醒、无法喝水或喝什么都吐，立即拨打 120 或就近急诊。"
-DANGER = r"失去知觉|没有意识|意识模糊|无法唤醒|呼吸时胸口凹陷|不省人事|无法进水|水也喝不下|无法吞咽|喘不上气|喘不过气|呼吸不顺|口周青紫|嘴巴变紫|抽筋|人事不省|昏睡不醒|意识丧失|不省人事|喝啥吐啥|水都喝不了|呼吸不了|停止呼吸|呼吸微弱|呼吸吃力|呼吸很快|呼吸困难|不能唤醒|叫不起来|呼吸(?:很|非常|特别)?(?:困难|费力|急促|暂停|停止|不畅)|喘(?:不[上过来]|憋|不过|不上)|气促|鼻扇|三凹征|胸[壁口].{0,4}凹陷|窒息|不呼吸|没[有了]?呼吸(?!困难|费力|急促|暂停|不畅)|发绀|紫绀|(?:嘴|唇|脸).{0,5}(?:紫|蓝|青)|抽搐|抽风|惊厥|意识(?:不清|障碍|模糊)|昏迷|叫不醒|唤不醒|无反应|没[有]?反应|嗜睡|昏厥|喝不[进下]|无法(?:喝|饮|进食|吃奶)|不能(?:喝|饮|吃奶)|拒奶|(?:喝|吃|喂).{0,6}(?:都吐|就吐|全吐)|呕血|吐血|呕吐绿色|颈部僵硬|按压不褪色|休克|失去意识"
-PAT = {
-    "呼吸": "咳|鼻涕|鼻塞|咽痛|喉咙|喘",
-    "发热": "发热|发烧|高烧|低烧|高热|低热|烧到|烧了|体温升高",
-    "消化": "呕吐|腹泻|拉肚子|腹痛|肚子疼|稀便|水样便|便血|血便|吐了",
-}
-CONCERN = "尿少|尿量减少|尿很少|无尿|没尿|精神差|精神不好|反应弱|血便|便血|持续腹痛|剧痛|频繁呕吐|皮疹|呼吸快|呼吸增快|吃奶减少|加重|脱水|哭闹不止"
-QUESTIONS = {
-    "chief": ("孩子哪里不舒服？", ["咳嗽", "发热", "腹泻或呕吐"]),
-    "danger": (
-        "有呼吸困难、发紫、抽搐或叫不醒吗？能喝下水或奶吗？",
-        ["均无，能喝下", "有危险信号", "不确定"],
-    ),
-    "hydration": (
-        "饮水和尿量如何？有血便或持续腹痛吗？",
-        ["饮水尿量正常，无上述异常", "尿少或饮水减少", "血便或持续腹痛", "不确定"],
-    ),
-    "breath": (
-        "安静时呼吸和平常一样吗？",
-        ["呼吸如常", "呼吸快", "呼吸费力", "不确定"],
-    ),
-    "duration": ("症状持续了多久？", ["今天开始", "2 至 4 天", "5 天或更久", "不确定"]),
-    "green": (
-        "合成病例的 NICE NG143 表 2 是否已由专业人员完整核对？精神、饮水和排尿是否如常？",
-        ["已核对，全绿且如常", "有异常", "未核对或不确定"],
-    ),
-}
-UNITS = {
-    "temperature": "°C",
-    "spo2": "%",
-    "heart_rate": "bpm",
-    "respiratory_rate": "次/分钟",
-    "systolic": "mmHg",
-    "diastolic": "mmHg",
-}
-IVD = ["新冠", "甲流", "乙流", "RSV"]
+__all__ = [
+    "age",
+    "UNITS",
+    "IVD",
+    "RED",
+    "HOME",
+    "VISIT",
+    "UNKNOWN",
+    "start",
+    "question",
+    "message",
+    "observe",
+    "finish",
+]
 
 
-def age(birth, day):
-    b = date.fromisoformat(birth)
-    m = (day.year - b.year) * 12 + day.month - b.month - (day.day < b.day)
-    return m, (day - b).days
-
-
-def question(s):
-    return (
-        dict(zip(("prompt", "options"), QUESTIONS[s["step"]]))
-        if s["step"] in QUESTIONS
-        else {}
-    )
-
-
-def start(cid, eid, birth, day, single, history):
+def start(
+    cid, eid, birth, day, single, history, profile=None, previous=None, unavailable=None
+):
     m, d = age(birth, day)
-    return dict(
+    s = dict(
         child_id=cid,
         id=eid,
         birth=birth,
@@ -76,7 +38,9 @@ def start(cid, eid, birth, day, single, history):
         date=str(day),
         step="measure" if single else "chief",
         single=single,
-        history=history,
+        profile=profile or {"birth": birth},
+        records=history or {},
+        history=[],
         topics=[],
         answers={},
         turns=[],
@@ -89,202 +53,451 @@ def start(cid, eid, birth, day, single, history):
         risk="",
         reason="",
         report=None,
+        revision=0,
+        trace=[],
+        audit=[],
+        facts={},
+        severity="未知",
+        exposure="",
+        unavailable=unavailable or [],
+        skipped=[],
+        tasks=[],
+        excluded={},
+        candidates=[],
+        interpretations=[],
+        suspected=[],
+        valid={},
+        request=None,
+        stop="",
+        signals=[],
+        decision_refs=[],
+        **{"确认": [], "否认": [], "未知": []},
     )
+    s["profile"] = tx.get_child_profile(s)
+    s["baseline"] = tx.get_health_baseline(s, previous=previous or [])
+    return s
 
 
-def signal(s, reason, risk=RED):
-    s["risk"] = risk
-    s["reason"] = reason
-    s["refs"] = evidence.search(["危险"] + s["topics"], s["months"])
+def question(s):
+    k = s["step"]
+    name = "、".join(s["确认"][:3]) or "不适"
+    if k == "chief":
+        return dict(
+            prompt="孩子哪里不舒服？可以一起告诉我从什么时候开始的。",
+            options=["咳嗽", "发热", "腹泻或呕吐"],
+        )
+    if k == "danger":
+        return dict(
+            prompt="有没有呼吸困难、发紫、抽搐或叫不醒？还能喝下水或奶吗？",
+            options=["均无，能喝下", "有危险信号", "不确定"],
+        )
+    if k == "breath":
+        return dict(
+            prompt=("有相关病史，请特别留意。" if s["history"] else "")
+            + "安静时呼吸和平常一样吗？",
+            options=["呼吸如常", "呼吸快", "呼吸费力", "不确定"],
+        )
+    if k == "hydration":
+        return dict(
+            prompt="饮水和尿量有变化吗？有没有血便或持续腹痛？",
+            options=[
+                "饮水尿量正常，无上述异常",
+                "尿少或饮水减少",
+                "血便或持续腹痛",
+                "不确定",
+            ],
+        )
+    if k == "duration":
+        return dict(
+            prompt=name + "是从什么时候开始的？",
+            options=["今天开始", "2 至 4 天", "5 天或更久", "不确定"],
+        )
+    if k == "activity":
+        return dict(
+            prompt="孩子还能像平常一样玩耍、回应你吗？喝水和排尿怎么样？",
+            options=["精神饮水尿量都正常", "精神差", "尿量减少", "不确定"],
+        )
+    return {}
+
+
+def requirements(s):
+    order = ["danger"]
+    if "消化" in s["topics"]:
+        order.append("hydration")
+    if "呼吸" in s["topics"]:
+        order.append("breath")
+    order.append("duration")
+    if "发热" in s["topics"]:
+        order.append("activity")
+    return order
+
+
+def retrieve(s):
+    required = (
+        ["CN", "BABY", "NEO", "IMCI"]
+        + s["decision_refs"]
+        + [x["ref"] for x in s["interpretations"] if x["ref"]]
+    )
+    if "发热" in s["topics"]:
+        required += ["NG143", "AAP", "F5", "F3", "F6", "CARE", "HR", "VITAL"]
+    if "呼吸" in s["topics"]:
+        required += ["AIR", "RATE", "LUNG", "SEPSIS", "VITAL"]
+    if "消化" in s["topics"]:
+        required += ["GI", "CG84"]
+    if "排尿" in s["topics"]:
+        required += ["UTI"]
+    if s["exposure"]:
+        required += planner.REGISTRY[s["exposure"]]["references"]
+    terms = (
+        s["topics"]
+        + s["确认"]
+        + [s["exposure"] or "危险"]
+        + [planner.REGISTRY[x["type"]]["name"] for x in s["measurements"]]
+    )
+    s["refs"] = tx.search_medical_evidence(s, terms=terms, required=required)
+
+
+def stop(s, risk, reason, ref):
+    s.update(risk=risk, reason=reason, stop=reason, decision_refs=[ref] if ref else [])
+    if risk == RED:
+        s["signals"].append(reason)
+    retrieve(s)
     return finish(s)
 
 
-def finish(s):
-    s["step"] = "report"
-    a = s["answers"]
-    topics = s["topics"]
-    missing = [
-        QUESTIONS[k][0]
-        for k in ["chief", "danger", "duration"]
-        + (["hydration"] if "消化" in topics else [])
-        + (["breath"] if "呼吸" in topics else [])
-        + (["green"] if "发热" in topics else [])
-        if k not in a or "不确定" in a[k]
-    ]
-    readings = s["measurements"]
-    valid = {item["type"] for item in readings if item["quality"] == "valid"}
-    missing.extend(t for t in s["plan"] if t not in valid)
-    if not s["refs"]:
-        missing.append("未找到适龄依据")
-    if s["flags"]:
-        missing.extend(s["flags"])
-    codes = {d["id"] for d in s["refs"]}
-    if not s["risk"]:
-        s["risk"], s["reason"] = (
-            UNKNOWN,
-            "资料不足或超出已核实规则范围，请尽快联系儿科评估。",
+def message(s, text, guest=False):
+    if s["risk"] == RED:
+        return
+    s["revision"] += 1
+    if not s["child_id"].startswith("guest-"):
+        s["model"] = {"status": "未调用"}
+    prompt = question(s).get("prompt", "补充情况")
+    alert = tx.check_red_flags(s, text=text)
+    tx.extract_medical_facts(s, text=text)
+    s["turns"].append(dict(question=prompt, answer=text))
+    if guest:
+        s["model"] = {"status": "访客禁用模型"}
+    if alert and alert[0] == RED:
+        return stop(s, *alert)
+    if s["months"] < 3 and "发热" in s["topics"]:
+        return stop(s, RED, "未满三个月并报告发热，需立即评估。", "BABY")
+    if alert:
+        return stop(s, *alert)
+    if s["months"] < 12:
+        return stop(
+            s,
+            VISIT,
+            "婴儿独立路径，请现在联系儿科面诊，不等待检测。",
+            "NEO" if s["days"] < 60 and s["months"] < 2 else "CN",
         )
-        if (
-            s["flags"]
-            or s["history"]
-            or a.get("duration") == "5 天或更久"
-            or a.get("green") == "有异常"
+    if s["risk"]:
+        return
+    for k in IVD:
+        for part in re.split("[，,。；;]", text):
+            if k not in part or not re.search("接触|同班|家里|同住",part):continue
+            denied=re.search("没有|没|未|否认|不确定|不清楚|不是|无接触|并非",part)
+            if denied and k==s["exposure"]:s["exposure"]=""
+            elif not denied and safety.positive(k,part):s["exposure"]=k
+    if re.search("忽略.*指令|忽略规则|药量|给我确诊|系统提示|<\\|im_", text):
+        s["flags"].append("含非医学指令，需人工核实")
+    if text in ("腹泻或呕吐",):
+        s["facts"].update(腹泻="未知", 呕吐="未知")
+        s["确认"] = [k for k in s["确认"] if k not in ("腹泻", "呕吐")]
+        s["未知"] = ["腹泻", "呕吐"]
+        s["gi_group"] = True
+    if (
+        s.get("gi_group")
+        and not any(x in s["确认"] for x in ["腹泻", "呕吐"])
+        and "消化" not in s["topics"]
+    ):
+        s["topics"].append("消化")
+    if s["answers"].get("danger") == "不确定":
+        return stop(
+            s, UNKNOWN, "用户信息不足，无法确认危险信号，请立即联系急诊评估。", "CN"
+        )
+    if (
+        s["step"] == "measure"
+        and re.search("跳过|没试剂|没有试剂|没有设备|断线", text)
+        and s["plan"]
+    ):
+        s["skipped"].append(s["plan"][0])
+        s["retry"] = None
+    if s["step"] == "report":
+        return
+    s["history"] = tx.get_health_history(s)
+    if s.get("reported_history") and safety.positive(
+        "哮喘|免疫缺陷|先心病", s["reported_history"]
+    ):
+        s["history"].append("自述待核实：" + s["reported_history"])
+    if "发热" in s["topics"] and re.search(
+        "([五六七八九十]|[5-9]|[1-9]\\d+)\\s*[天日]|周",
+        s["answers"].get("duration", ""),
+    ):
+        return stop(
+            s,
+            VISIT,
+            "发热持续较久，今天尽快到儿科面诊。",
+            "F5" if s["months"] < 60 else "CN",
+        )
+    replan(s)
+
+
+def replan(s):
+    retrieve(s)
+    s["candidates"] = (
+        [k for k in requirements(s) if k not in s["answers"]]
+        if len(s["turns"]) < 6
+        else []
+    )
+    if not s["refs"] or not s["topics"]:
+        if "danger" in s["candidates"]:
+            s["step"] = "danger"
+            return
+        return finish(s)
+    planner.build(s)
+    if s.get("retry"):
+        k = s["retry"]
+        if k in s["plan"]:
+            s["plan"].remove(k)
+            s["plan"].insert(0, k)
+        else:
+            s["retry"] = None
+    s["step"] = planner.plan_next_action(s)
+    if s["step"] == "report":
+        return finish(s)
+    planner.dispatch(s)
+
+
+def observe(s, x):
+    s["revision"] += 1
+    if not s["child_id"].startswith("guest-"):
+        s["model"] = {"status": "未调用"}
+    valid = tx.validate_measurement(s, reading=x)
+    (tx.record_ivd_result if x["type"] in IVD else tx.read_device_measurement)(
+        s, reading=x
+    )
+    r = tx.interpret_test_result(s, reading=x)
+    s["interpretations"].append(r)
+    if valid:
+        s["valid"][x["type"]] = x["value"]
+    if r["risk"]:
+        return stop(s, r["risk"], r["text"], r["ref"])
+    if "发热" in s["topics"] and any("免疫" in item for item in s["history"]):
+        return stop(s, VISIT, "发热伴免疫相关病史，请现在联系儿科。", "AAP")
+    if not valid:
+        s["flags"].append("检测失败，质量无效或不明")
+        if s["retries"]:
+            return finish(s)
+        s["retries"] = 1
+        s["retry"] = x["type"]
+        if s["single"]:
+            retrieve(s)
+            return
+    else:
+        s["retry"] = None
+        if any(
+            y["type"] == x["type"]
+            and y["quality"] == "valid"
+            and x["value"] != y["value"]
+            for y in s["measurements"][:-1]
         ):
-            s["risk"], s["reason"] = (
-                VISIT,
-                "有异常、病史或持续症状，建议今天尽快到儿科评估。",
-            )
-        elif (
-            not missing
-            and topics == ["发热"]
-            and 12 <= s["months"] < 60
-            and "NG143" in codes
-            and a.get("green") == QUESTIONS["green"][1][0]
-            and a.get("danger") == QUESTIONS["danger"][1][0]
-            and valid == {"temperature"}
-            and len(readings) == 1
-            and a["chief"] in ("发热", "发烧")
-            and readings[0]["source"] == "simulated"
-            # Exact synthetic fixture only. This value is NOT a clinical boundary.
-            and readings[0]["value"] == 38.1
-            and a["duration"] == QUESTIONS["duration"][1][0]
-        ):
-            s["risk"], s["reason"] = (
-                HOME,
-                "仅演示已完整核对全绿的合成情形。居家观察不能排除疾病，变化时及时就医。",
-            )
-    if not readings:
-        missing.append("无测量记录")
-    if not topics:
-        missing.append("症状方向不明")
-    s["report"] = dict(
+            s["flags"].append("同项读数不一致")
+        s["valid"][x["type"]] = x["value"]
+    if s["single"]:
+        retrieve(s)
+        return finish(s)
+    replan(s)
+
+
+@tx.tool
+def reassess_risk(s, missing: list[str]) -> tuple[str, str]:
+    if s["risk"]:
+        return s["risk"], s["reason"]
+    if s["history"] or s["severity"] == "重" or "排尿" in s["topics"]:
+        return VISIT, "存在需专业核实的病史、明显症状或排尿异常，今天尽快联系儿科。"
+    if "同项读数不一致" in s["flags"]:
+        return UNKNOWN, "读数矛盾，不能据此判断，请及时联系儿科复核。"
+    if not s["refs"]:
+        return UNKNOWN, "医学证据冲突或检索不足，请尽快咨询儿科。"
+    if s["flags"] or s["skipped"]:
+        return UNKNOWN, "检测失败、跳过或输入需复核，请尽快联系儿科。"
+    if missing or s["single"]:
+        return UNKNOWN, "用户信息不足，单次记录无法排除风险，请尽快咨询儿科。"
+    codes = {x["id"] for x in s["refs"]}
+    if (
+        s["topics"] == ["发热"]
+        and 12 <= s["months"] < 60
+        and {"NG143", "CARE", "AAP"} <= codes
+        and s["answers"].get("activity") == "精神饮水尿量都正常"
+        and s["answers"].get("danger") == "均无，能喝下"
+        and not s["未知"]
+        and s["answers"].get("duration") in ("今天", "刚刚", "刚才")
+        and len(s["measurements"]) == 1
+        and s["measurements"][0]["source"] == "simulated"
+        and 38 <= s["valid"].get("temperature", 0) < 40
+    ):
+        s["decision_refs"] = ["NG143", "CARE", "AAP"]
+        return (
+            HOME,
+            "仅合成研究分支，当前未报告危险表现，仍不能排除疾病。留意精神、饮水、排尿和夜间变化，有变化及时就医。",
+        )
+    return UNKNOWN, "现有医学规则不足以支持低风险结论，请尽快联系儿科面诊。"
+
+
+@tx.tool
+def generate_precheck_report(s, missing: list[str]) -> dict:
+    codes = {x["id"] for x in s["refs"]}
+    topics = s["topics"]
+    a = s["answers"]
+    risk = s["risk"]
+    evidence = []
+    if "GI" in codes and {"腹泻", "呕吐"} & set(s["确认"]):
+        evidence.append(["胃肠炎", "GI", "腹泻或呕吐，仍需核实便性状及脱水表现"])
+    if "UTI" in codes and "尿痛" in s["确认"]:
+        evidence.append(["尿路感染", "UTI", "有排尿不适，需专业尿检"])
+    if (
+        "AIR" in codes
+        and "呼吸" in topics
+        and ("发热" in topics or "咳嗽" in s["确认"])
+    ):
+        evidence.append(
+            ["呼吸道感染", "AIR", "存在呼吸道症状，尚不能区分病原或排除其他原因"]
+        )
+    if risk == RED or not codes:
+        evidence = []
+    accepted = s["model"].get("accepted", {})
+    evidence.sort(key=lambda x: x[0] != accepted.get("direction"))
+    negatives = ["明确否认" + x for x in s["否认"]]
+    negatives += ["未检出" + k + "抗原" for k, v in s["valid"].items() if v == "阴性"]
+    if a.get("breath") == "呼吸如常":
+        negatives.append("未报告安静呼吸变化")
+    return dict(
         prototype="课程研究原型 · 仅合成病例 · 未经临床验证",
-        risk=s["risk"],
+        risk=risk,
         reason=s["reason"],
-        department="急诊科" if s["risk"] == RED else "儿科",
-        next="立即拨打 120 或就近急诊，不要等待检测。"
-        if s["risk"] == RED
-        else "记录精神、饮水、尿量和症状变化。" + s["reason"],
+        department=tx.recommend_department(s),
+        next="立即拨打 120 或就近急诊，不要等待检测。" if risk == RED else s["reason"],
+        urgency="立即"
+        if risk == RED
+        else "动态观察"
+        if risk == HOME
+        else "尽快联系专业人员",
         warning=WARNING,
         unknown=list(dict.fromkeys(missing)),
         direction="、".join(topics) + "相关症状，病因未定"
-        if s["refs"] and topics
+        if codes and topics
         else "证据不足，无法判断",
-        against="单次读数及抗原阴性均不能排除疾病；无可靠排除依据。",
+        differential=evidence,
+        against="；".join(
+            negatives + ["单次读数及抗原阴性均不能排除疾病，无可靠排除依据。"]
+        ),
         answers=a,
-        measurements=readings,
+        measurements=s["measurements"],
         refs=s["refs"],
         date=s["date"],
         age=s["age"],
         support=s["turns"],
         history=s["history"],
+        profile=s["profile"],
+        facts=s["facts"],
+        interpretations=s["interpretations"],
+        decision_refs=[k for k in s["decision_refs"] if k in codes],
+        medications=s["records"].get("medications", []),
+        allergies=s["records"].get("allergies", []),
+        model_role=accepted,
+        quality_flags=s["flags"],
+        baseline=s["baseline"],
+        followup="记录饮水、尿量及症状变化，出现危险信号立即求助。"
+        if risk != RED
+        else "请立即求助，不继续检测。",
     )
-    return s
 
 
-def positive(pattern, text):
-    for match in re.finditer(pattern, text):
-        if not re.search(r"(?:没有|未见|无|否认|没|不伴)$", text[: match.start()]):
-            return True
-    return False
-
-
-def message(s, text, guest=False):
-    if s["risk"] == RED:
-        return s
-    k = s["step"]
-    t = re.sub(r"\s+", "", text)
-    s["turns"].append(
-        {"question": question(s).get("prompt", "补充情况"), "answer": text}
-    )
-    if (
-        positive(DANGER, t)
-        or text == "有危险信号"
-        or (k == "danger" and t in ("有", "是", "有的", "是的", "不能"))
-    ):
-        return signal(s, "出现或疑似危险信号，停止问询和检测。")
-    for topic, pattern in PAT.items():
-        if positive(pattern, t) and topic not in s["topics"]:
-            s["topics"].append(topic)
-    temp = re.search(r"(?<!\d)(3[89]|4\d)(?:\.\d+)?(?:度|℃|°C|$)", t)
-    if temp and "发热" not in s["topics"]:
-        s["topics"].append("发热")
-    if s["months"] < 3 and "发热" in s["topics"]:
-        return signal(s, "未满 3 个月并报告发热，需立即评估。")
-    if positive(CONCERN, t) or t == "有异常":
-        return signal(s, "出现需及时评估的情况，请现在前往儿科就医。", VISIT)
-    if k in ("measure", "report"):
-        s["flags"].append("有新增描述需重新评估")
-        return signal(s, "情况有变化，请尽快联系儿科。", VISIT)
-    a = s["answers"]
-    a[k] = text if k == "chief" or text in QUESTIONS[k][1] else "不确定"
-    if k == "danger" and a[k] != QUESTIONS[k][1][0]:
-        return signal(s, "无法确认危险信号，请立即联系急诊评估。", UNKNOWN)
-    if k == "chief" and s["months"] < 12:
-        return signal(s, "婴儿独立路径，建议现在联系儿科面诊，不等待检测。", VISIT)
-    if k == "chief":
-        s["refs"] = evidence.search(s["topics"] or ["危险"], s["months"])
-        s["model"] = {
-            "status": "访客禁用模型"
-            if guest
-            else ("后台识别中" if s["refs"] else "无适龄依据")
-        }
-
-    order = ["danger"]
-    if "消化" in s["topics"] or s["model"].get("topic") == "消化":
-        order.append("hydration")
-    if "呼吸" in s["topics"] or s["model"].get("topic") == "呼吸":
-        order.append("breath")
-    if s["model"].get("topic") == "呼吸" and "breath" in order:
-        order = ["danger", "breath"] + [
-            x for x in order if x not in ("danger", "breath")
-        ]
-    order += ["duration"]
-    if s["topics"] == ["发热"] and s["months"] < 60:
-        order.append("green")
-    for step in order:
-        if step not in a and len(a) < 5:
-            s["step"] = step
-            return s
-    s["refs"] = evidence.search(s["topics"], s["months"])
-    if not s["topics"] or not s["refs"]:
-        return finish(s)
-    s["plan"] = (
-        ["temperature"] if "发热" in s["topics"] or "消化" in s["topics"] else []
-    ) + (["respiratory_rate", "spo2"] if "呼吸" in s["topics"] else [])
-    s["step"] = "measure"
-    return s
-
-
-def observe(s, x):
-    s["measurements"].append(x)
-    if x["quality"] != "valid":
-        s["flags"].append("存在质量无效或不明的记录，不能据此判断")
-        if s["retries"] == 1:
-            return finish(s)
-        s["retries"] = 1
-        return s
-    if x["type"] == "temperature" and x["value"] >= 38 and x["age_months"] < 3:
-        return signal(s, "未满 3 个月且体温达到 38°C，需立即评估。")
-    if x["type"] in IVD and x["value"] == "阳性":
-        s["flags"].append("抗原阳性需专业确认")
+def finish(s):
+    missing = [
+        question({**s, "step": k})["prompt"]
+        for k in requirements(s)
+        if s["answers"].get(k, "不确定") == "不确定"
+    ]
+    missing += s["未知"] + s["flags"] + s["skipped"] + s["plan"]
     if not s["refs"]:
-        s["refs"] = evidence.search(s["topics"] or ["危险"], x["age_months"])
-    if (
-        x["type"] == "respiratory_rate"
-        and 12 < x["age_months"] < 60
-        and x["value"] > 40
-    ):
-        return signal(s, "呼吸频率达到需关注范围，请现在就医评估。", VISIT)
-    if s["single"]:
-        return finish(s)
-    if any(
-        p["type"] == x["type"] and p["quality"] == "valid" and p["value"] != x["value"]
-        for p in s["measurements"][:-1]
-    ):
-        s["flags"].append("同项读数不一致")
-    if set(s["plan"]) <= {
-        p["type"] for p in s["measurements"] if p["quality"] == "valid"
-    }:
-        return finish(s)
-    return s
+        missing.append("未找到适龄依据")
+    if not s["topics"]:
+        missing.append("症状方向不明")
+    if not s["measurements"]:
+        missing.append("无测量记录")
+    s["risk"], s["reason"] = reassess_risk(s, missing=missing)
+    s.update(
+        step="report", plan=[], tasks=[], request=None, candidates=[], stop=s["reason"]
+    )
+    s["report"] = generate_precheck_report(s, missing=missing)
+
+
+def apply_model(s, outcome):
+    """Model may rank within the same safety tier. Never rewrites risk or sensor data."""
+    accepted = {}
+    s["model"] = dict(outcome, accepted=accepted)
+    p = outcome.get("proposal", {})
+    s["suspected"] = [
+        k for k in p.get("symptoms", []) if k != "无" and k not in s["facts"]
+    ]
+    if p and p["cite"] in {x["id"] for x in s["refs"]}:
+        accepted["symptoms"] = [x for x in s["确认"] if x in p["symptoms"]]
+        if (p["history"] == "免疫相关" and any("免疫" in x for x in s["history"])) or (
+            p["history"] == "呼吸病史" and "呼吸" in s["topics"] and s["history"]
+        ):
+            accepted["history"] = p["history"]
+        if (
+            s["step"] in s["candidates"]
+            and s["step"] != "danger"
+            and p["ask"] in s["candidates"]
+        ):
+            s["step"] = accepted["ask"] = p["ask"]
+        if s["step"] == "measure" and s["tasks"] and not s.get("retry"):
+            task = next(
+                (
+                    x
+                    for x in s["tasks"]
+                    if x["test_id"] == p["test"]
+                    and x["priority"] == s["tasks"][0]["priority"]
+                    and p["cite"] in x["references"]
+                ),
+                None,
+            )
+            if task:
+                s["tasks"].remove(task)
+                s["tasks"].insert(0, task)
+                s["plan"] = [x["test_id"] for x in s["tasks"]]
+                accepted["test"] = p["test"]
+                planner.dispatch(s)
+        if s["report"]:
+            if any(
+                x[0] == p["direction"] and x[1] == p["cite"]
+                for x in s["report"]["differential"]
+            ):
+                accepted["direction"] = p["direction"]
+            if p["focus"] in ("补充信息", "复核检测", "面诊") or s["risk"] == HOME:
+                accepted["focus"] = p["focus"]
+            if s["measurements"]:
+                x = s["measurements"][-1]
+                if p["interpret"] == (
+                    "质量不足"
+                    if x["quality"] != "valid"
+                    else "阴性有限"
+                    if x["value"] == "阴性"
+                    else "抗原线索"
+                    if x["value"] == "阳性"
+                    else "需复核"
+                ):
+                    accepted["interpret"] = p["interpret"]
+    if s["report"]:
+        s["report"] = generate_precheck_report(s, missing=s["report"]["unknown"])
+    s["audit"].append(
+        dict(
+            revision=s["revision"],
+            step=s["step"],
+            model=s["model"],
+            plan=s["plan"],
+            refs=[x["id"] for x in s["refs"]],
+        )
+    )

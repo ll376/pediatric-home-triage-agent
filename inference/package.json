@@ -1,1 +1,1 @@
-{"name":"local-triage-inference","private":true,"type":"module","dependencies":{"@node-llama-cpp/win-x64":"3.22.4","node-llama-cpp":"3.22.4"},"overrides":{"tar":"8.1.8"}}
+{"name":"local-triage-inference","private":true,"type":"module","dependencies":{"@node-llama-cpp/win-x64":"3.22.4","@node-llama-cpp/win-x64-vulkan":"3.22.4","node-llama-cpp":"3.22.4"},"overrides":{"tar":"8.1.8"}}

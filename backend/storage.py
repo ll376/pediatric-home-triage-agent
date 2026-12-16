@@ -17,11 +17,11 @@ from sqlalchemy import (
 )
 
 from .evidence import catalog
-from .triage import UNITS
+from .safety import UNITS
 
 Path(".runtime").mkdir(exist_ok=True)
 engine = create_engine(
-    "sqlite:///" + os.getenv("TRIAGE_DB", ".runtime/synthetic.db"),
+    "sqlite:///" + os.getenv("TRIAGE_DB", ".runtime/xiaoya-v2.db"),
     connect_args={"check_same_thread": False},
 )
 
@@ -94,6 +94,15 @@ def remove(c, name, key, cid=None):
 
 
 devices = [
+    dict(
+        id="sim-ivd",
+        name="境外四联抗原研究模拟",
+        source="simulated",
+        min_month=6,
+        max_exclusive=156,
+        types=["甲流", "乙流", "RSV", "新冠"],
+        connected=True,
+    ),
     dict(
         id="sim-01",
         name="模拟多参数仪",

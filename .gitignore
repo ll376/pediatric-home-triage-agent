@@ -29,3 +29,5 @@ playwright-report/
 *.jpg
 *.csv
 .local/
+
+dist-v2/

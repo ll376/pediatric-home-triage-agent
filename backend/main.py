@@ -21,7 +21,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import storage as db
+from . import storage as db, provider, planner, tools, evidence as kb
 from . import triage as t
 
 pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="symptom")
@@ -36,6 +36,7 @@ async def lifespan(app):
         while True:
             await asyncio.sleep(60)
             clean()
+            provider.cleanup()
 
     task = asyncio.create_task(cleanup())
     try:
@@ -52,12 +53,13 @@ async def lifespan(app):
 app = FastAPI(
     lifespan=lifespan,
     title="小芽 · 合成病例研究 API",
-    version="0.1.0",
+    version="2.0.0-dev",
     description="仅用于合成病例。请求受保护资源时传入 X-Child-ID，访客另传 X-Guest-Token。",
 )
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
 )
+app.include_router(provider.router)
 lock = threading.RLock()
 guests = {}
 CN = timezone(timedelta(hours=8))
@@ -129,6 +131,7 @@ class Entry(Body):
 
 class Start(Body):
     single: bool = False
+    unavailable: list[str] = Field(default_factory=list, max_length=10)
 
 
 class Msg(Body):
@@ -200,7 +203,7 @@ def status():
     clean()
     return {
         "mode": "仅合成病例",
-        "model": os.getenv("MODEL_NAME", "qwen3"),
+        "model": os.getenv("MODEL_NAME", "HuatuoGPT · 以 /model 实测为准"),
         "date": today(),
         "review": "未临床验证",
     }
@@ -332,16 +335,33 @@ def begin(body: Start, auth=Auth):
         g = guest(auth)
         if g:
             g["cases"][eid] = s = t.start(
-                cid, eid, g["birth"], today(), body.single, []
+                cid,
+                eid,
+                g["birth"],
+                today(),
+                body.single,
+                {},
+                unavailable=body.unavailable,
             )
         else:
             with db.engine.begin() as c:
                 profile = child(c, cid)
                 valid_birth(profile["birth"])
-                history = [
-                    r["text"] for kind in db.kinds[:4] for r in db.rows(c, kind, cid)
-                ]
-                s = t.start(cid, eid, profile["birth"], today(), body.single, history)
+                history = {
+                    kind: [r["text"] for r in db.rows(c, kind, cid)]
+                    for kind in db.kinds[:4]
+                }
+                s = t.start(
+                    cid,
+                    eid,
+                    profile["birth"],
+                    today(),
+                    body.single,
+                    history,
+                    profile,
+                    db.rows(c, "observations", cid),
+                    body.unavailable,
+                )
                 db.put(c, "encounters", eid, s, cid)
         return view(s)
 
@@ -406,32 +426,51 @@ def current(eid: str, auth=Auth):
     return change(auth, eid)
 
 
-@app.post(api + "/encounters/{eid}/messages")
-def send(eid: str, body: Msg, auth=Auth):
-    result = change(
-        auth, eid, lambda s: t.message(s, body.text, auth[0].startswith("guest-"))
+@app.get(api + "/knowledge")
+def knowledge(q: str = "呼吸", months: int = 36):
+    require(0 <= months < 156 and 0 < len(q) <= 100, "月龄或检索词无效", 422)
+    hits = kb.search(q.split(), months)
+    return dict(
+        documents=len({x["doc"] for x in kb.ROWS}),
+        chunks=len(kb.ROWS),
+        full_text=0,
+        ready=bool(kb.search(["危险"], months)),
+        hits=hits,
+        tests=planner.REGISTRY,
+        tools=tools.SCHEMAS,
+        coverage=sorted(set(x["scene"] for x in kb.ROWS)),
     )
-    if result["step"] == "danger" and result["model"]["status"] == "后台识别中":
 
-        def enrich():
-            outcome = t.evidence.classify(body.text, result["refs"])
 
-            def apply(case):
-                case["model"] = outcome
-                if (
-                    outcome.get("topic") in t.PAT
-                    and outcome["topic"] not in case["topics"]
-                    and not case["report"]
-                ):
-                    case["flags"].append("模型与规则不一致，需核实")
+def enhance(auth, result, key):
+    if (
+        auth[0].startswith("guest-")
+        or result["risk"] == t.RED
+        or not result["refs"]
+        or result["signals"]
+        or result["single"]
+        or result["risk"] == t.VISIT
+        or "含非医学指令，需人工核实" in result["flags"]
+    ):
+        return result
+    outcome = provider.propose(result, key)
 
-            try:
-                change(auth, eid, apply)
-            except HTTPException:
-                pass
+    def apply(s):
+        if s["revision"] == result["revision"] and s["risk"] == result["risk"]:
+            t.apply_model(s, outcome)
 
-        pool.submit(enrich)
-    return result
+    return change(auth, result["id"], apply)
+
+
+@app.post(api + "/encounters/{eid}/messages")
+def send(eid: str, body: Msg, auth=Auth, key=Depends(provider.session)):
+    return enhance(
+        auth,
+        change(
+            auth, eid, lambda s: t.message(s, body.text, auth[0].startswith("guest-"))
+        ),
+        key,
+    )
 
 
 @app.post(api + "/encounters/{eid}/finish")
@@ -451,7 +490,7 @@ def report(eid: str, auth=Auth):
 
 
 @app.post(api + "/observations")
-def observe(body: Observation, auth=Auth):
+def observe(body: Observation, auth=Auth, key=Depends(provider.session)):
     require(body.child_id == auth[0])
     require(
         not isinstance(body.value, str) or body.type in t.IVD,
@@ -495,17 +534,24 @@ def observe(body: Observation, auth=Auth):
             )
         if body.type in t.IVD:
             require(
-                body.source == "manual"
+                (
+                    body.source == "manual"
+                    or (
+                        body.device_id == "sim-ivd"
+                        and body.metadata == planner.KIT
+                        and (s["single"] or body.type in s["plan"])
+                    )
+                )
                 and body.unit == "定性"
-                and body.value in ["阳性", "阴性", "无效", "未测"]
+                and body.value in ["阳性", "阴性", "无效", "未测", "未检测"]
                 and all(
                     body.metadata.get(k, "").strip()
                     for k in ["kit", "sample", "age", "ifu"]
                 ),
-                "请补齐试剂信息，仅允许手动定性记录",
+                "请补齐试剂信息，请核对研究试剂适用性",
                 422,
             )
-            if body.value in ["无效", "未测"]:
+            if body.value in ["无效", "未测", "未检测"]:
                 x["quality"] = "invalid"
         else:
             require(
@@ -518,7 +564,7 @@ def observe(body: Observation, auth=Auth):
             )
         t.observe(s, x)
 
-    return change(auth, body.encounter_id, add, body)
+    return enhance(auth, change(auth, body.encounter_id, add, body), key)
 
 
 @app.post(api + "/parse")
@@ -544,5 +590,5 @@ async def parse(request: Request, auth=Auth):
         raise HTTPException(422, "无法安全解析该文件")
 
 
-if Path("dist").is_dir():
-    app.mount("/", StaticFiles(directory="dist", html=True), name="web")
+if Path("dist-v2").is_dir():
+    app.mount("/", StaticFiles(directory="dist-v2", html=True), name="web")
