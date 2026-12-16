@@ -29,3 +29,4 @@ IVDLIMIT|NMPA|抗原自测常见问题|0|156|监管背景|抗原 新冠|抗原�
 AAP|AAP|When to call right away|0|156|家庭观察|发热 免疫 病史 体温|发热伴免疫问题或体温反复高于40°C应立即联系医生。单次读数不能据此划分安全区间。
 DM|DM|1.2 监测|0|156|专科随访|糖尿病 血糖 血酮|已确诊儿童糖尿病的血糖及酮体监测涉及专业团队教育和个体计划，不能推广成家庭普通筛查。
 SCHOOL|SEP|表2 学龄高风险栏|60|144|疑似脓毒症专业评估|心率 呼吸频率 学龄|5、6至7、8至11岁三组的高心率警示值依次为每分钟130、120、115及以上，呼吸频率为29、27、25及以上，心率低于60也需警惕。不能据单项推断病名或家庭低风险。
+RSV_TEXT|RSV|Diagnostic tests · Antigen tests|0|156|医院检验|RSV 抗原 阴性|Antigen tests are generally less sensitive than NAATs but can provide quicker results.

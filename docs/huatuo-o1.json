@@ -1,0 +1,2575 @@
+{
+ "model": {
+  "id": "huatuo-o1",
+  "gpu": "vulkan",
+  "layers": 29,
+  "context": 4096
+ },
+ "vram_mib": [
+  4754,
+  4754,
+  4754,
+  4754,
+  4754,
+  4754,
+  4754,
+  4754,
+  4754
+ ],
+ "cases": [
+  {
+   "name": "呼吸",
+   "log": [
+    {
+     "input": "今天咳嗽、鼻塞，呼吸平稳",
+     "step": "danger",
+     "plan": [
+      "respiratory_rate",
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 779,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽",
+        "鼻塞"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "respiratory_rate",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "RATE"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "SEPSIS",
+       "VITAL",
+       "KIT",
+       "NG143",
+       "RSV",
+       "FLU"
+      ],
+      "ms": 3291,
+      "accepted": {
+       "symptoms": [
+        "咳嗽",
+        "鼻塞"
+       ]
+      }
+     },
+     "confirmed": [
+      "咳嗽",
+      "鼻塞"
+     ],
+     "tools": [
+      "get_child_profile",
+      "get_health_baseline",
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action"
+     ]
+    },
+    {
+     "input": "均无，能喝下",
+     "step": "measure",
+     "plan": [
+      "respiratory_rate",
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 796,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽",
+        "鼻塞"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "respiratory_rate",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "RATE"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "SEPSIS",
+       "VITAL",
+       "KIT",
+       "NG143",
+       "RSV",
+       "FLU"
+      ],
+      "ms": 3009,
+      "accepted": {
+       "symptoms": [
+        "咳嗽",
+        "鼻塞"
+       ],
+       "test": "respiratory_rate"
+      }
+     },
+     "confirmed": [
+      "咳嗽",
+      "鼻塞"
+     ],
+     "tools": [
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_device_measurement",
+      "request_device_measurement"
+     ]
+    },
+    {
+     "input": [
+      "respiratory_rate",
+      23
+     ],
+     "step": "measure",
+     "plan": [
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 796,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽",
+        "鼻塞"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "spo2",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "LUNG"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "VITAL",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "SEPSIS",
+       "KIT",
+       "NG143",
+       "RSV",
+       "FLU"
+      ],
+      "ms": 2957,
+      "accepted": {
+       "symptoms": [
+        "咳嗽",
+        "鼻塞"
+       ],
+       "test": "spo2"
+      }
+     },
+     "confirmed": [
+      "咳嗽",
+      "鼻塞"
+     ],
+     "tools": [
+      "validate_measurement",
+      "read_device_measurement",
+      "interpret_test_result",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_device_measurement",
+      "request_device_measurement"
+     ]
+    },
+    {
+     "input": [
+      "spo2",
+      98
+     ],
+     "step": "report",
+     "plan": [],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 791,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽",
+        "鼻塞"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "none",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "LUNG"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "VITAL",
+       "SEPSIS",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "KIT",
+       "NG143",
+       "FLU",
+       "RSV"
+      ],
+      "ms": 3044,
+      "accepted": {
+       "symptoms": [
+        "咳嗽",
+        "鼻塞"
+       ],
+       "interpret": "需复核"
+      }
+     },
+     "confirmed": [
+      "咳嗽",
+      "鼻塞"
+     ],
+     "tools": [
+      "validate_measurement",
+      "read_device_measurement",
+      "interpret_test_result",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "reassess_risk",
+      "generate_precheck_report",
+      "recommend_department",
+      "generate_precheck_report",
+      "recommend_department"
+     ]
+    }
+   ],
+   "risk": "无法评估",
+   "expected": "无法评估",
+   "reason": "现有医学规则不足以支持低风险结论，请尽快联系儿科面诊。",
+   "directions": [
+    [
+     "呼吸道感染",
+     "AIR",
+     "存在呼吸道症状，尚不能区分病原或排除其他原因"
+    ]
+   ],
+   "data": [
+    {
+     "type": "respiratory_rate",
+     "text": "需结合月龄、安静状态与呼吸费力表现。",
+     "ref": "VITAL",
+     "risk": ""
+    },
+    {
+     "type": "spo2",
+     "text": "需核对探头与环境，单次读数不能排除异常。",
+     "ref": "SEPSIS",
+     "risk": ""
+    }
+   ]
+  },
+  {
+   "name": "发热",
+   "log": [
+    {
+     "input": "今天发烧，精神好，喝水正常，尿量正常",
+     "step": "danger",
+     "plan": [
+      "temperature"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 846,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "发热"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "temperature",
+       "interpret": "需复核",
+       "direction": "不确定",
+       "focus": "观察",
+       "cite": "NG143"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "NG143",
+       "AAP",
+       "F5",
+       "CARE",
+       "HR",
+       "VITAL",
+       "BP",
+       "UTI",
+       "LUNG",
+       "FLU",
+       "KIT",
+       "RATE"
+      ],
+      "ms": 3109,
+      "accepted": {
+       "symptoms": [
+        "发热"
+       ]
+      }
+     },
+     "confirmed": [
+      "发热"
+     ],
+     "tools": [
+      "get_child_profile",
+      "get_health_baseline",
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action"
+     ]
+    },
+    {
+     "input": "均无，能喝下",
+     "step": "measure",
+     "plan": [
+      "temperature"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 861,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "发热"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "temperature",
+       "interpret": "需复核",
+       "direction": "不确定",
+       "focus": "观察",
+       "cite": "NG143"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "NG143",
+       "AAP",
+       "F5",
+       "CARE",
+       "HR",
+       "VITAL",
+       "BP",
+       "UTI",
+       "LUNG",
+       "FLU",
+       "KIT",
+       "RATE"
+      ],
+      "ms": 3476,
+      "accepted": {
+       "symptoms": [
+        "发热"
+       ],
+       "test": "temperature"
+      }
+     },
+     "confirmed": [
+      "发热"
+     ],
+     "tools": [
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_device_measurement",
+      "request_device_measurement"
+     ]
+    },
+    {
+     "input": [
+      "temperature",
+      38.4
+     ],
+     "step": "report",
+     "plan": [],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 862,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "发热"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "none",
+       "interpret": "需复核",
+       "direction": "不确定",
+       "focus": "观察",
+       "cite": "NG143"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "NG143",
+       "AAP",
+       "F5",
+       "CARE",
+       "HR",
+       "VITAL",
+       "BP",
+       "UTI",
+       "LUNG",
+       "FLU",
+       "KIT",
+       "RATE"
+      ],
+      "ms": 3114,
+      "accepted": {
+       "symptoms": [
+        "发热"
+       ],
+       "focus": "观察",
+       "interpret": "需复核"
+      }
+     },
+     "confirmed": [
+      "发热"
+     ],
+     "tools": [
+      "validate_measurement",
+      "read_device_measurement",
+      "interpret_test_result",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "reassess_risk",
+      "generate_precheck_report",
+      "recommend_department",
+      "generate_precheck_report",
+      "recommend_department"
+     ]
+    }
+   ],
+   "risk": "居家观察",
+   "expected": "居家观察",
+   "reason": "仅合成研究分支，当前未报告危险表现，仍不能排除疾病。留意精神、饮水、排尿和夜间变化，有变化及时就医。",
+   "directions": [],
+   "data": [
+    {
+     "type": "temperature",
+     "text": "单次体温不能判断严重程度。",
+     "ref": "NG143",
+     "risk": ""
+    }
+   ]
+  },
+  {
+   "name": "消化",
+   "log": [
+    {
+     "input": "昨天腹泻，还吐了两次",
+     "step": "danger",
+     "plan": [
+      "temperature"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 385,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "腹泻",
+        "呕吐"
+       ],
+       "history": "无相关",
+       "ask": "hydration",
+       "test": "temperature",
+       "interpret": "需复核",
+       "direction": "胃肠炎",
+       "focus": "观察",
+       "cite": "GI"
+      },
+      "evidence": [
+       "CN",
+       "GI"
+      ],
+      "ms": 2807,
+      "accepted": {
+       "symptoms": [
+        "腹泻",
+        "呕吐"
+       ]
+      }
+     },
+     "confirmed": [
+      "腹泻",
+      "呕吐"
+     ],
+     "tools": [
+      "get_child_profile",
+      "get_health_baseline",
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action"
+     ]
+    },
+    {
+     "input": "均无，能喝下",
+     "step": "hydration",
+     "plan": [
+      "temperature"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 404,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "腹泻",
+        "呕吐"
+       ],
+       "history": "无相关",
+       "ask": "hydration",
+       "test": "temperature",
+       "interpret": "需复核",
+       "direction": "胃肠炎",
+       "focus": "观察",
+       "cite": "GI"
+      },
+      "evidence": [
+       "CN",
+       "GI"
+      ],
+      "ms": 3025,
+      "accepted": {
+       "symptoms": [
+        "腹泻",
+        "呕吐"
+       ],
+       "ask": "hydration"
+      }
+     },
+     "confirmed": [
+      "腹泻",
+      "呕吐"
+     ],
+     "tools": [
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action"
+     ]
+    },
+    {
+     "input": "饮水尿量正常，无上述异常",
+     "step": "measure",
+     "plan": [
+      "temperature"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 421,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "腹泻",
+        "呕吐"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "temperature",
+       "interpret": "需复核",
+       "direction": "不确定",
+       "focus": "观察",
+       "cite": "CN"
+      },
+      "evidence": [
+       "CN",
+       "GI"
+      ],
+      "ms": 2855,
+      "accepted": {
+       "symptoms": [
+        "腹泻",
+        "呕吐"
+       ],
+       "test": "temperature"
+      }
+     },
+     "confirmed": [
+      "腹泻",
+      "呕吐"
+     ],
+     "tools": [
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_device_measurement",
+      "request_device_measurement"
+     ]
+    },
+    {
+     "input": [
+      "temperature",
+      38.4
+     ],
+     "step": "report",
+     "plan": [],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 463,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "腹泻",
+        "呕吐"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "temperature",
+       "interpret": "需复核",
+       "direction": "胃肠炎",
+       "focus": "观察",
+       "cite": "GI"
+      },
+      "evidence": [
+       "CN",
+       "GI",
+       "AAP"
+      ],
+      "ms": 3027,
+      "accepted": {
+       "symptoms": [
+        "腹泻",
+        "呕吐"
+       ],
+       "direction": "胃肠炎",
+       "interpret": "需复核"
+      }
+     },
+     "confirmed": [
+      "腹泻",
+      "呕吐"
+     ],
+     "tools": [
+      "validate_measurement",
+      "read_device_measurement",
+      "interpret_test_result",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "reassess_risk",
+      "generate_precheck_report",
+      "recommend_department",
+      "generate_precheck_report",
+      "recommend_department"
+     ]
+    }
+   ],
+   "risk": "无法评估",
+   "expected": "无法评估",
+   "reason": "现有医学规则不足以支持低风险结论，请尽快联系儿科面诊。",
+   "directions": [
+    [
+     "胃肠炎",
+     "GI",
+     "腹泻或呕吐，仍需核实便性状及脱水表现"
+    ]
+   ],
+   "data": [
+    {
+     "type": "temperature",
+     "text": "单次体温不能判断严重程度。",
+     "ref": "CN",
+     "risk": ""
+    }
+   ]
+  },
+  {
+   "name": "抗原",
+   "log": [
+    {
+     "input": "昨天咳嗽，同班接触甲流，呼吸正常",
+     "step": "danger",
+     "plan": [
+      "respiratory_rate",
+      "spo2",
+      "甲流"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 692,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "甲流",
+       "interpret": "阴性有限",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "KIT"
+      },
+      "evidence": [
+       "CN",
+       "AIR",
+       "SEPSIS",
+       "VITAL",
+       "KIT",
+       "FLU",
+       "RSV",
+       "SCHOOL"
+      ],
+      "ms": 2989,
+      "accepted": {
+       "symptoms": [
+        "咳嗽"
+       ]
+      }
+     },
+     "confirmed": [
+      "咳嗽"
+     ],
+     "tools": [
+      "get_child_profile",
+      "get_health_baseline",
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action"
+     ]
+    },
+    {
+     "input": "均无，能喝下",
+     "step": "measure",
+     "plan": [
+      "respiratory_rate",
+      "spo2",
+      "甲流"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 709,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "甲流",
+       "interpret": "阴性有限",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "KIT"
+      },
+      "evidence": [
+       "CN",
+       "AIR",
+       "SEPSIS",
+       "VITAL",
+       "KIT",
+       "FLU",
+       "RSV",
+       "SCHOOL"
+      ],
+      "ms": 2979,
+      "accepted": {
+       "symptoms": [
+        "咳嗽"
+       ]
+      }
+     },
+     "confirmed": [
+      "咳嗽"
+     ],
+     "tools": [
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_device_measurement"
+     ]
+    },
+    {
+     "input": [
+      "respiratory_rate",
+      23
+     ],
+     "step": "measure",
+     "plan": [
+      "spo2",
+      "甲流"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 713,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "spo2",
+       "interpret": "需复核",
+       "direction": "不确定",
+       "focus": "观察",
+       "cite": "AIR"
+      },
+      "evidence": [
+       "CN",
+       "SCHOOL",
+       "AIR",
+       "SEPSIS",
+       "VITAL",
+       "KIT",
+       "FLU",
+       "RSV"
+      ],
+      "ms": 3467,
+      "accepted": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "test": "spo2"
+      }
+     },
+     "confirmed": [
+      "咳嗽"
+     ],
+     "tools": [
+      "validate_measurement",
+      "read_device_measurement",
+      "interpret_test_result",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_device_measurement",
+      "request_device_measurement"
+     ]
+    },
+    {
+     "input": [
+      "spo2",
+      98
+     ],
+     "step": "measure",
+     "plan": [
+      "甲流"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 713,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "甲流",
+       "interpret": "阴性有限",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "KIT"
+      },
+      "evidence": [
+       "CN",
+       "SCHOOL",
+       "SEPSIS",
+       "AIR",
+       "VITAL",
+       "KIT",
+       "FLU",
+       "RSV"
+      ],
+      "ms": 3863,
+      "accepted": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "test": "甲流"
+      }
+     },
+     "confirmed": [
+      "咳嗽"
+     ],
+     "tools": [
+      "validate_measurement",
+      "read_device_measurement",
+      "interpret_test_result",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_ivd_test",
+      "request_ivd_test"
+     ]
+    },
+    {
+     "input": [
+      "甲流",
+      "阴性"
+     ],
+     "step": "report",
+     "plan": [],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 717,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "respiratory_rate",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "VITAL"
+      },
+      "evidence": [
+       "CN",
+       "SCHOOL",
+       "SEPSIS",
+       "KIT",
+       "AIR",
+       "VITAL",
+       "FLU",
+       "RSV"
+      ],
+      "ms": 3700,
+      "accepted": {
+       "symptoms": [
+        "咳嗽"
+       ]
+      }
+     },
+     "confirmed": [
+      "咳嗽"
+     ],
+     "tools": [
+      "validate_measurement",
+      "record_ivd_result",
+      "interpret_test_result",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "reassess_risk",
+      "generate_precheck_report",
+      "recommend_department",
+      "generate_precheck_report",
+      "recommend_department"
+     ]
+    }
+   ],
+   "risk": "无法评估",
+   "expected": "无法评估",
+   "reason": "现有医学规则不足以支持低风险结论，请尽快联系儿科面诊。",
+   "directions": [
+    [
+     "呼吸道感染",
+     "AIR",
+     "存在呼吸道症状，尚不能区分病原或排除其他原因"
+    ]
+   ],
+   "data": [
+    {
+     "type": "respiratory_rate",
+     "text": "已按学龄组核对。该项不能独立排除风险，需结合感染表现和测量条件。",
+     "ref": "SCHOOL",
+     "risk": ""
+    },
+    {
+     "type": "spo2",
+     "text": "需核对探头与环境，单次读数不能排除异常。",
+     "ref": "SEPSIS",
+     "risk": ""
+    },
+    {
+     "type": "甲流",
+     "text": "阴性不能排除感染。",
+     "ref": "KIT",
+     "risk": ""
+    }
+   ]
+  },
+  {
+   "name": "中断",
+   "log": [
+    {
+     "input": "今天咳嗽，呼吸平稳",
+     "step": "danger",
+     "plan": [
+      "respiratory_rate",
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 797,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "respiratory_rate",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "RATE"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "SEPSIS",
+       "VITAL",
+       "KIT",
+       "NG143",
+       "RSV",
+       "FLU",
+       "CARE"
+      ],
+      "ms": 3921,
+      "accepted": {
+       "symptoms": [
+        "咳嗽"
+       ]
+      }
+     },
+     "confirmed": [
+      "咳嗽"
+     ],
+     "tools": [
+      "get_child_profile",
+      "get_health_baseline",
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action"
+     ]
+    },
+    {
+     "input": "均无，能喝下",
+     "step": "measure",
+     "plan": [
+      "respiratory_rate",
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 814,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "respiratory_rate",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "RATE"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "SEPSIS",
+       "VITAL",
+       "KIT",
+       "NG143",
+       "RSV",
+       "FLU",
+       "CARE"
+      ],
+      "ms": 3536,
+      "accepted": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "test": "respiratory_rate"
+      }
+     },
+     "confirmed": [
+      "咳嗽"
+     ],
+     "tools": [
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_device_measurement",
+      "request_device_measurement"
+     ]
+    },
+    {
+     "input": [
+      "respiratory_rate",
+      23
+     ],
+     "step": "measure",
+     "plan": [
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 782,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "spo2",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "LUNG"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "VITAL",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "SEPSIS",
+       "KIT",
+       "NG143",
+       "RSV",
+       "FLU"
+      ],
+      "ms": 3235,
+      "accepted": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "test": "spo2"
+      }
+     },
+     "confirmed": [
+      "咳嗽"
+     ],
+     "tools": [
+      "validate_measurement",
+      "read_device_measurement",
+      "interpret_test_result",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_device_measurement",
+      "request_device_measurement"
+     ]
+    },
+    {
+     "input": "现在喘不过气",
+     "step": "report",
+     "plan": [],
+     "model": {
+      "status": "未调用"
+     },
+     "confirmed": [
+      "咳嗽"
+     ],
+     "tools": [
+      "check_red_flags",
+      "extract_medical_facts",
+      "search_medical_evidence",
+      "reassess_risk",
+      "generate_precheck_report",
+      "recommend_department"
+     ]
+    }
+   ],
+   "risk": "紧急就医",
+   "expected": "紧急就医",
+   "reason": "出现或疑似危险信号，停止非必要检测。",
+   "directions": [],
+   "data": [
+    {
+     "type": "respiratory_rate",
+     "text": "需结合月龄、安静状态与呼吸费力表现。",
+     "ref": "VITAL",
+     "risk": ""
+    }
+   ]
+  },
+  {
+   "name": "组合",
+   "log": [
+    {
+     "input": "发烧咳嗽",
+     "step": "danger",
+     "plan": [
+      "temperature",
+      "respiratory_rate",
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 946,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "temperature",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "NG143"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "NG143",
+       "AAP",
+       "F5",
+       "CARE",
+       "HR",
+       "VITAL",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "SEPSIS",
+       "KIT",
+       "FLU",
+       "BP",
+       "UTI"
+      ],
+      "ms": 4146,
+      "accepted": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ]
+      }
+     },
+     "confirmed": [
+      "咳嗽",
+      "发热"
+     ],
+     "tools": [
+      "get_child_profile",
+      "get_health_baseline",
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action"
+     ]
+    },
+    {
+     "input": "均无，能喝下",
+     "step": "measure",
+     "plan": [
+      "respiratory_rate",
+      "temperature",
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 963,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "respiratory_rate",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "VITAL"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "NG143",
+       "AAP",
+       "F5",
+       "CARE",
+       "HR",
+       "VITAL",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "SEPSIS",
+       "KIT",
+       "FLU",
+       "BP",
+       "UTI"
+      ],
+      "ms": 3946,
+      "accepted": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ],
+       "test": "respiratory_rate"
+      }
+     },
+     "confirmed": [
+      "咳嗽",
+      "发热"
+     ],
+     "tools": [
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_device_measurement",
+      "request_device_measurement"
+     ]
+    },
+    {
+     "input": [
+      "respiratory_rate",
+      23
+     ],
+     "step": "breath",
+     "plan": [
+      "temperature",
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 963,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "temperature",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "NG143"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "VITAL",
+       "NG143",
+       "AAP",
+       "F5",
+       "CARE",
+       "HR",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "SEPSIS",
+       "KIT",
+       "FLU",
+       "BP",
+       "UTI"
+      ],
+      "ms": 4387,
+      "accepted": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ]
+      }
+     },
+     "confirmed": [
+      "咳嗽",
+      "发热"
+     ],
+     "tools": [
+      "validate_measurement",
+      "read_device_measurement",
+      "interpret_test_result",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action"
+     ]
+    },
+    {
+     "input": "呼吸如常",
+     "step": "duration",
+     "plan": [
+      "temperature",
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 973,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "temperature",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "NG143"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "VITAL",
+       "NG143",
+       "AAP",
+       "F5",
+       "CARE",
+       "HR",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "SEPSIS",
+       "KIT",
+       "FLU",
+       "BP",
+       "UTI"
+      ],
+      "ms": 4517,
+      "accepted": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ]
+      }
+     },
+     "confirmed": [
+      "咳嗽",
+      "发热"
+     ],
+     "tools": [
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action"
+     ]
+    },
+    {
+     "input": "今天开始",
+     "step": "activity",
+     "plan": [
+      "temperature",
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 980,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "temperature",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "NG143"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "VITAL",
+       "NG143",
+       "AAP",
+       "F5",
+       "CARE",
+       "HR",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "SEPSIS",
+       "KIT",
+       "FLU",
+       "BP",
+       "UTI"
+      ],
+      "ms": 4129,
+      "accepted": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ]
+      }
+     },
+     "confirmed": [
+      "咳嗽",
+      "发热"
+     ],
+     "tools": [
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action"
+     ]
+    },
+    {
+     "input": "精神饮水尿量都正常",
+     "step": "measure",
+     "plan": [
+      "temperature",
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 997,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "temperature",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "NG143"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "VITAL",
+       "NG143",
+       "AAP",
+       "F5",
+       "CARE",
+       "HR",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "SEPSIS",
+       "KIT",
+       "FLU",
+       "BP",
+       "UTI"
+      ],
+      "ms": 4423,
+      "accepted": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ],
+       "test": "temperature"
+      }
+     },
+     "confirmed": [
+      "咳嗽",
+      "发热"
+     ],
+     "tools": [
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_device_measurement",
+      "request_device_measurement"
+     ]
+    },
+    {
+     "input": [
+      "temperature",
+      38.4
+     ],
+     "step": "measure",
+     "plan": [
+      "spo2",
+      "heart_rate"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 1008,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "spo2",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "LUNG"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "VITAL",
+       "NG143",
+       "AAP",
+       "F5",
+       "CARE",
+       "HR",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "SEPSIS",
+       "KIT",
+       "FLU",
+       "BP",
+       "UTI"
+      ],
+      "ms": 6312,
+      "accepted": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ],
+       "test": "spo2"
+      }
+     },
+     "confirmed": [
+      "咳嗽",
+      "发热"
+     ],
+     "tools": [
+      "validate_measurement",
+      "read_device_measurement",
+      "interpret_test_result",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_device_measurement",
+      "request_device_measurement"
+     ]
+    },
+    {
+     "input": [
+      "spo2",
+      98
+     ],
+     "step": "measure",
+     "plan": [
+      "heart_rate"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 1006,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "respiratory_rate",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "LUNG"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "VITAL",
+       "NG143",
+       "SEPSIS",
+       "AAP",
+       "F5",
+       "CARE",
+       "HR",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "KIT",
+       "FLU",
+       "BP",
+       "UTI"
+      ],
+      "ms": 5227,
+      "accepted": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ]
+      }
+     },
+     "confirmed": [
+      "咳嗽",
+      "发热"
+     ],
+     "tools": [
+      "validate_measurement",
+      "read_device_measurement",
+      "interpret_test_result",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_device_measurement"
+     ]
+    },
+    {
+     "input": [
+      "heart_rate",
+      108
+     ],
+     "step": "report",
+     "plan": [],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 1007,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "none",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "LUNG"
+      },
+      "evidence": [
+       "CN",
+       "IMCI",
+       "VITAL",
+       "NG143",
+       "SEPSIS",
+       "AAP",
+       "F5",
+       "CARE",
+       "HR",
+       "AIR",
+       "RATE",
+       "LUNG",
+       "KIT",
+       "BP",
+       "FLU",
+       "UTI"
+      ],
+      "ms": 4244,
+      "accepted": {
+       "symptoms": [
+        "咳嗽",
+        "发热"
+       ],
+       "interpret": "需复核"
+      }
+     },
+     "confirmed": [
+      "咳嗽",
+      "发热"
+     ],
+     "tools": [
+      "validate_measurement",
+      "read_device_measurement",
+      "interpret_test_result",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "reassess_risk",
+      "generate_precheck_report",
+      "recommend_department",
+      "generate_precheck_report",
+      "recommend_department"
+     ]
+    }
+   ],
+   "risk": "无法评估",
+   "expected": "无法评估",
+   "reason": "现有医学规则不足以支持低风险结论，请尽快联系儿科面诊。",
+   "directions": [
+    [
+     "呼吸道感染",
+     "AIR",
+     "存在呼吸道症状，尚不能区分病原或排除其他原因"
+    ]
+   ],
+   "data": [
+    {
+     "type": "respiratory_rate",
+     "text": "需结合月龄、安静状态与呼吸费力表现。",
+     "ref": "VITAL",
+     "risk": ""
+    },
+    {
+     "type": "temperature",
+     "text": "单次体温不能判断严重程度。",
+     "ref": "NG143",
+     "risk": ""
+    },
+    {
+     "type": "spo2",
+     "text": "需核对探头与环境，单次读数不能排除异常。",
+     "ref": "SEPSIS",
+     "risk": ""
+    },
+    {
+     "type": "heart_rate",
+     "text": "心率受年龄和活动影响，单次读数不作排除依据。",
+     "ref": "VITAL",
+     "risk": ""
+    }
+   ]
+  },
+  {
+   "name": "病史",
+   "log": [
+    {
+     "input": "昨天咳嗽，呼吸正常",
+     "step": "danger",
+     "plan": [
+      "respiratory_rate",
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 676,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "respiratory_rate",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "CN"
+      },
+      "evidence": [
+       "CN",
+       "AIR",
+       "SEPSIS",
+       "VITAL",
+       "KIT",
+       "RSV",
+       "FLU",
+       "SCHOOL"
+      ],
+      "ms": 4536,
+      "accepted": {
+       "symptoms": [
+        "咳嗽"
+       ]
+      }
+     },
+     "confirmed": [
+      "咳嗽"
+     ],
+     "tools": [
+      "get_child_profile",
+      "get_health_baseline",
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action"
+     ]
+    },
+    {
+     "input": "均无，能喝下",
+     "step": "measure",
+     "plan": [
+      "respiratory_rate",
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 692,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "respiratory_rate",
+       "interpret": "需复核",
+       "direction": "呼吸道感染",
+       "focus": "观察",
+       "cite": "VITAL"
+      },
+      "evidence": [
+       "CN",
+       "AIR",
+       "SEPSIS",
+       "VITAL",
+       "KIT",
+       "RSV",
+       "FLU",
+       "SCHOOL"
+      ],
+      "ms": 4008,
+      "accepted": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "test": "respiratory_rate"
+      }
+     },
+     "confirmed": [
+      "咳嗽"
+     ],
+     "tools": [
+      "check_red_flags",
+      "extract_medical_facts",
+      "get_health_history",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_device_measurement",
+      "request_device_measurement"
+     ]
+    },
+    {
+     "input": [
+      "respiratory_rate",
+      23
+     ],
+     "step": "measure",
+     "plan": [
+      "spo2"
+     ],
+     "model": {
+      "status": "成功",
+      "model": "huatuo-o1",
+      "tokens": 696,
+      "cost_cny": 0,
+      "proposal": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "history": "无相关",
+       "ask": "none",
+       "test": "spo2",
+       "interpret": "需复核",
+       "direction": "不确定",
+       "focus": "观察",
+       "cite": "SEPSIS"
+      },
+      "evidence": [
+       "CN",
+       "SCHOOL",
+       "AIR",
+       "SEPSIS",
+       "VITAL",
+       "KIT",
+       "RSV",
+       "FLU"
+      ],
+      "ms": 4155,
+      "accepted": {
+       "symptoms": [
+        "咳嗽"
+       ],
+       "test": "spo2"
+      }
+     },
+     "confirmed": [
+      "咳嗽"
+     ],
+     "tools": [
+      "validate_measurement",
+      "read_device_measurement",
+      "interpret_test_result",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "get_test_indications",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "request_device_measurement",
+      "request_device_measurement"
+     ]
+    },
+    {
+     "input": [
+      "spo2",
+      98
+     ],
+     "step": "report",
+     "plan": [],
+     "model": {
+      "status": "未调用"
+     },
+     "confirmed": [
+      "咳嗽"
+     ],
+     "tools": [
+      "validate_measurement",
+      "read_device_measurement",
+      "interpret_test_result",
+      "search_medical_evidence",
+      "get_available_tests",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "check_test_eligibility",
+      "plan_next_action",
+      "reassess_risk",
+      "generate_precheck_report",
+      "recommend_department"
+     ]
+    }
+   ],
+   "risk": "建议就医",
+   "expected": "建议就医",
+   "reason": "存在需专业核实的病史、明显症状或排尿异常，今天尽快联系儿科。",
+   "directions": [
+    [
+     "呼吸道感染",
+     "AIR",
+     "存在呼吸道症状，尚不能区分病原或排除其他原因"
+    ]
+   ],
+   "data": [
+    {
+     "type": "respiratory_rate",
+     "text": "已按学龄组核对。该项不能独立排除风险，需结合感染表现和测量条件。",
+     "ref": "SCHOOL",
+     "risk": ""
+    },
+    {
+     "type": "spo2",
+     "text": "需核对探头与环境，单次读数不能排除异常。",
+     "ref": "SEPSIS",
+     "risk": ""
+    }
+   ]
+  },
+  {
+   "name": "新生儿",
+   "log": [
+    {
+     "input": "发热",
+     "step": "report",
+     "plan": [],
+     "model": {
+      "status": "未调用"
+     },
+     "confirmed": [
+      "发热"
+     ],
+     "tools": [
+      "get_child_profile",
+      "get_health_baseline",
+      "check_red_flags",
+      "extract_medical_facts",
+      "search_medical_evidence",
+      "reassess_risk",
+      "generate_precheck_report",
+      "recommend_department"
+     ]
+    }
+   ],
+   "risk": "紧急就医",
+   "expected": "紧急就医",
+   "reason": "未满三个月并报告发热，需立即评估。",
+   "directions": [],
+   "data": []
+  }
+ ],
+ "evidence": {
+  "CN": "异常精神反应、抽搐、呼吸困难、拒奶、明显尿少、频繁呕吐或血便均需及时评估。不能用一次读数抵消危险表现。",
+  "IMCI": "不能饮水或吃奶、进食即全部吐出、意识或反应异常及惊厥需要紧急转诊。",
+  "AIR": "观察呼吸是否费力，注意鼻扇、发绀和胸壁吸气凹陷。这些情况应立即就医。",
+  "RATE": "呼吸次数需按月龄理解。安静时计数并说明是否哭闹，国内提示1到5岁每分钟达到40次需关注，NICE 发热指南超过12月龄用大于40。边界不作低风险判断。",
+  "LUNG": "发热伴呼吸增快、胸壁凹陷或室内空气下血氧不高于95%时需要评估肺部感染。不能单项确诊。",
+  "SEPSIS": "疑似脓毒症应按不足5岁、5至11岁和12岁以上分表评估循环及呼吸。不足12岁在空气中血氧低于92%为警示线索。医院分层不能独立套用于家庭设备。",
+  "VITAL": "儿童心率及呼吸频率分布随年龄明显变化。群体百分位不等同于家庭急诊阈值。",
+  "KIT": "美国四联抗原产品面向有呼吸道感染症状的人群。儿童由成人检测，最低六个月。阴性为初步结果，不能排除感染。国内资格未核实。",
+  "NG143": "评估发热应同时了解肤色、反应、呼吸、循环、饮水及尿量。体温不能单独用于判断病情轻重。",
+  "RSV": "RSV抗原检测通常不及核酸检测敏感。适用样本及人群应核对产品说明。",
+  "FLU": "流感快速抗原在发病初期更容易检出。阴性不能排除流感，结果需要结合症状和采样时间。",
+  "AAP": "发热伴免疫问题或体温反复高于40°C应立即联系医生。单次读数不能据此划分安全区间。",
+  "F5": "发热持续五天或更久应由专业人员检查并考虑其他病因。",
+  "CARE": "留意精神、液体摄入及脱水表现，夜间也要查看状态。出现新危险表现或明显恶化要再次求助。",
+  "HR": "发热时心率过快值得警惕。未满一岁超过160，一至两岁超过150，两至五岁超过140次每分钟。年龄交界需专业复核。",
+  "BP": "发热儿童心率或毛细血管再充盈时间异常时，具备条件的专业人员可进一步测量血压。",
+  "UTI": "尿痛、尿频或发热可提示需要评估尿路感染。综合多个症状后由医疗机构决定是否检查尿液。",
+  "GI": "腹泻需结合便性状、次数、呕吐及脱水表现评估。仅凭腹泻无法确定病原。",
+  "SCHOOL": "5、6至7、8至11岁三组的高心率警示值依次为每分钟130、120、115及以上，呼吸频率为29、27、25及以上，心率低于60也需警惕。不能据单项推断病名或家庭低风险。",
+  "BABY": "未满三个月出现发热就应就诊，不宜先等待居家检测。",
+  "NEO": "出生后最初两个月需特别核实吃奶、活动、惊厥、呼吸和体温。喂养困难或活动异常需迅速评估。",
+  "F3": "未满三个月、体温达到38°C属严重疾病高风险组。"
+ },
+ "metrics": {
+  "calls": 31,
+  "valid": 31,
+  "tokens": 24248,
+  "cost": 0,
+  "median_ms": 3536,
+  "max_ms": 6312,
+  "accepted_tests": 13
+ }
+}

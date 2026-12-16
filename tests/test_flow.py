@@ -331,9 +331,6 @@ def test_negation():
 @pytest.fixture(scope="session", autouse=True)
 def cleanup_engine():
     yield
-    from backend.main import pool
-
-    pool.shutdown(wait=True)
     db.engine.dispose()
     tmp.cleanup()
 

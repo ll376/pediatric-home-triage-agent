@@ -7,7 +7,10 @@ export default defineConfig({
       ? "python -m uvicorn backend.main:app --host 127.0.0.1 --port 8766 --no-access-log"
       : ".venv\\Scripts\\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8766 --no-access-log",
     url: "http://127.0.0.1:8766/api/v1/status",
-    env: { TRIAGE_DB: ".runtime/e2e.db", MODEL_URL: "http://127.0.0.1:1/v1" },
+    env: {
+      TRIAGE_DB: ".runtime/e2e-v2-" + process.pid + ".db",
+      MODEL_URL: "http://127.0.0.1:1/v1",
+    },
     reuseExistingServer: false,
   },
   timeout: 60000,
@@ -18,4 +21,3 @@ export default defineConfig({
     screenshot: "off",
   },
 });
-

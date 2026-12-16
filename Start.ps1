@@ -1,4 +1,4 @@
-param([switch]$NoBrowser,[switch]$RulesOnly,[switch]$Rebuild)
+param([switch]$NoBrowser,[switch]$RulesOnly,[switch]$Rebuild,[ValidateSet("huatuo3","huatuo-o1")][string]$ModelName="huatuo3")
 $ErrorActionPreference="Stop"
 Set-Location -LiteralPath $PSScriptRoot
 $env:PYTHONUTF8="1"
@@ -7,7 +7,7 @@ function Check-Exit { if ($LASTEXITCODE -ne 0) {throw "Command failed ($LASTEXIT
 function Test-Endpoint([string]$Url) {
  try { return (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 -Uri $Url).StatusCode -eq 200 } catch { return $false }
 }
-$url="http://127.0.0.1:8765"
+$url="http://127.0.0.1:8767"
 if(Test-Endpoint "$url/api/v1/status"){
  Write-Host "Already running at $url"
  if(!$NoBrowser){Start-Process $url}
@@ -43,7 +43,7 @@ function Invoke-ProjectNpm {
  & $node $npm @args
  Check-Exit
 }
-$stamp=(Get-FileHash requirements.txt,package-lock.json,inference/package-lock.json).Hash -join "-"
+$stamp=(Get-FileHash requirements.txt,package-lock.json).Hash -join "-"
 if($Rebuild -or !(Test-Path .runtime\installed) -or (Get-Content .runtime\installed -Raw).Trim() -ne $stamp){
  & $py -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt --index-url https://pypi.tuna.tsinghua.edu.cn/simple --retries 2
  if($LASTEXITCODE -ne 0){& $py -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt; Check-Exit}
@@ -53,26 +53,27 @@ if($Rebuild -or !(Test-Path .runtime\installed) -or (Get-Content .runtime\instal
 }
 $inputs=Get-ChildItem web -File -Recurse
 $inputs+=Get-Item index.html,vite.config.ts
-if(!(Test-Path dist\index.html) -or ($inputs | Where-Object LastWriteTime -gt (Get-Item dist\index.html).LastWriteTime)){Invoke-ProjectNpm run build}
+if(!(Test-Path dist-v2\index.html) -or ($inputs | Where-Object LastWriteTime -gt (Get-Item dist-v2\index.html).LastWriteTime)){Invoke-ProjectNpm run build}
+$stamp=(Get-FileHash inference/package-lock.json).Hash
 $model=$null
 if($RulesOnly){$env:MODEL_URL="http://127.0.0.1:1/v1"}
-elseif(!$env:MODEL_URL -and !(Test-Endpoint "http://127.0.0.1:18085/health")){
+elseif(!$env:MODEL_URL -and !(Test-Endpoint "http://127.0.0.1:18087/health")){
  try {
   if(!(Test-Path inference\node_modules\node-llama-cpp\dist\index.js) -or !(Test-Path .runtime\modelstamp) -or (Get-Content .runtime\modelstamp -Raw).Trim() -ne $stamp){
    Push-Location inference
-   try {Invoke-ProjectNpm ci --cache=../.tools/cache --prefer-offline --omit=optional --ignore-scripts --no-fund --no-audit} finally {Pop-Location}
+   try {Invoke-ProjectNpm install --cache=../.tools/cache --prefer-offline --omit=optional --ignore-scripts --no-fund --no-audit} finally {Pop-Location}
    Set-Content .runtime\modelstamp $stamp -Encoding ASCII
   }
-  & $py fetch_model.py
+  & $py medical_weights.py $ModelName
   Check-Exit
-  $model=Start-Process -FilePath $node -ArgumentList "inference/server.mjs" -WorkingDirectory $PSScriptRoot -PassThru -WindowStyle Hidden
-  for($i=0;$i -lt 30;$i++){if($model.HasExited -or (Test-Endpoint "http://127.0.0.1:18085/health")){break};Start-Sleep -Milliseconds 500}
-  if(!(Test-Endpoint "http://127.0.0.1:18085/health")){throw "Model not ready"}
+  $model=Start-Process -FilePath $node -ArgumentList "inference/server.mjs $ModelName 18087" -WorkingDirectory $PSScriptRoot -PassThru -WindowStyle Hidden
+  for($i=0;$i -lt 120;$i++){if($model.HasExited -or (Test-Endpoint "http://127.0.0.1:18087/health")){break};Start-Sleep -Milliseconds 500}
+  if(!(Test-Endpoint "http://127.0.0.1:18087/health")){throw "Model not ready"}
  } catch { Write-Warning "Local model unavailable. Rules only. $_" }
 }
 try {
  Write-Host "Synthetic data only. Local app: $url   API: $url/docs   Ctrl+C to stop."
- if(!$NoBrowser){Start-Process -FilePath powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile -Command "for($i=0;$i -lt 40;$i++){try{if((Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8765/api/v1/status).StatusCode -eq 200){Start-Process http://127.0.0.1:8765;break}}catch{};Start-Sleep -Milliseconds 500}"'}
- & $py -m uvicorn backend.main:app --host 127.0.0.1 --port 8765 --no-access-log
+ if(!$NoBrowser){Start-Process -FilePath powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile -Command "for($i=0;$i -lt 40;$i++){try{if((Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8767/api/v1/status).StatusCode -eq 200){Start-Process http://127.0.0.1:8767;break}}catch{};Start-Sleep -Milliseconds 500}"'}
+ & $py -m uvicorn backend.main:app --host 127.0.0.1 --port 8767 --no-access-log
  Check-Exit
 } finally {if($model -and !$model.HasExited){Stop-Process -Id $model.Id}}

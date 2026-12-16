@@ -51,7 +51,7 @@ for (const width of [1366, 390]) {
       "发热",
       "均无，能喝下",
       "今天开始",
-      "已核对，全绿且如常",
+      "精神饮水尿量都正常",
       "提交模拟数据",
     ])
       await click(p, label);
@@ -101,4 +101,65 @@ test("独立模拟面板与断线", async ({ page: p }) => {
   await p.locator("select").nth(2).selectOption("sim-01");
   await click(p, "提交模拟数据");
   await expect(p.getByRole("heading", { name: "无法评估" })).toBeVisible();
+});
+test("动态抗原任务、适用限制与阴性报告", async ({ page: p }) => {
+  await start(p);
+  await click(p, "开始预检");
+  await p.getByLabel("描述症状").fill("昨天咳嗽，呼吸正常，同班接触甲流");
+  await click(p, "发送");
+  await click(p, "均无，能喝下");
+  for (const name of ["呼吸频率", "血氧饱和度", "甲流抗原"]) {
+    await expect(p.getByRole("heading", { name, exact: true })).toBeVisible();
+    if (name === "甲流抗原") {
+      await expect(p.getByLabel("试剂名称")).toHaveValue(/Flowflex/);
+      await p
+        .getByRole("combobox", { name: "结果", exact: true })
+        .selectOption("阴性");
+      await p.screenshot({ path: ".tools/ivd.png", fullPage: true });
+    }
+    await click(p, "提交模拟数据");
+  }
+  await expect(p.getByRole("heading", { name: "无法评估" })).toBeVisible();
+  await expect(p.getByText("未检出甲流抗原", { exact: false })).toBeVisible();
+});
+test("知识库检索与模型凭据界面", async ({ page: p }) => {
+  await start(p);
+  await click(p, "设置");
+  await expect(p.getByText("索引可用")).toBeVisible({ timeout: 10000 });
+  await p.getByLabel("检索内容").fill("RSV");
+  await click(p, "检索证据");
+  await expect(p.getByText(/KIT · FDA/)).toBeVisible();
+  await p.getByLabel("提供商").selectOption("openai");
+  const key = p.getByLabel("API Key");
+  await key.fill("synthetic-input-only");
+  await expect(key).toHaveAttribute("type", "password");
+  await click(p, "显示密钥");
+  await expect(key).toHaveAttribute("type", "text");
+  await click(p, "隐藏密钥");
+  await click(p, "删除密钥并恢复本机");
+  await expect(key).toHaveCount(0, { timeout: 9000 });
+  await expect(p.getByLabel("提供商")).toHaveValue("local");
+});
+test("手机端边测边问与临时缺设备", async ({ page: p }) => {
+  await p.setViewportSize({ width: 375, height: 812 });
+  await start(p);
+  await click(p, "开始预检");
+  await p.getByLabel("描述症状").fill("发热伴咳嗽");
+  await click(p, "发送");
+  await click(p, "均无，能喝下");
+  await expect(
+    p.getByRole("heading", { name: "体温", exact: true }),
+  ).toBeVisible();
+  await click(p, "提交模拟数据");
+  await click(p, "呼吸如常");
+  await click(p, "今天开始");
+  await click(p, "精神饮水尿量都正常");
+  await click(p, "暂缺此项，继续评估");
+  await expect(p.getByRole("heading", { name: "血氧饱和度" })).toBeVisible();
+  await p.getByLabel("描述症状").fill("现在晕倒了");
+  await click(p, "发送");
+  await expect(p.getByRole("heading", { name: "紧急就医" })).toBeVisible();
+  expect(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).toBe(true);
 });

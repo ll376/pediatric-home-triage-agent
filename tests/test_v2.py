@@ -45,7 +45,10 @@ from concurrent.futures import ThreadPoolExecutor
         "人事不省",
         "拒奶",
         "呼吸暂停",
-        "晕倒了","晕厥","突然倒地不起","叫不应",
+        "晕倒了",
+        "晕厥",
+        "突然倒地不起",
+        "叫不应",
         "意识不清",
         "喘不过来气",
         "喘得厉害",
@@ -170,7 +173,9 @@ def test_kit(kind, result):
         "咳嗽一周，接触甲流",
         "咳嗽，呼吸正常",
         "今天发热，接触甲流",
-        "今天咳嗽，没接触过甲流","昨天咳嗽，不确定同班有没有甲流","昨天咳嗽，否认接触新冠",
+        "今天咳嗽，没接触过甲流",
+        "昨天咳嗽，不确定同班有没有甲流",
+        "昨天咳嗽，否认接触新冠",
     ],
 )
 def test_no_routine_kit(chief):
@@ -298,3 +303,116 @@ def test_registry():
     assert {"KIT", "RSV"} <= {x["id"] for x in r["hits"]}
     assert "KIT" not in {x["id"] for x in call("/knowledge?q=RSV&months=3")["hits"]}
     assert len(tools.SCHEMAS) == 19
+
+
+def test_device_contract(monkeypatch):
+    from backend.adapter import bridges, Capabilities
+
+    class Lab:
+        capabilities = Capabilities(
+            id="hw-test",
+            name="合成适配器测试",
+            min_month=24,
+            max_exclusive=100,
+            types=("temperature",),
+        )
+
+        def online(self):
+            return True
+
+        def verify(self, reading, proof):
+            return proof == "synthetic-proof" and reading["method"] == "合成测试"
+
+    monkeypatch.setattr(bridges, "items", {})
+    bridges.register(Lab())
+    a = profile()
+    s = begin(a, True)
+    read(a, s, 409, device_id="hw-test", source="device")
+    r = read(
+        {**a, "X-Device-Proof": "synthetic-proof"},
+        s,
+        device_id="hw-test",
+        source="device",
+    )
+    assert r["report"]["measurements"][0]["source"] == "device"
+    assert "synthetic-proof" not in str(r) and r["risk"] != t.HOME
+
+
+def test_suggestion_confirmation(monkeypatch):
+    def extra(s, key):
+        return {
+            "status": "成功",
+            "proposal": dict(
+                symptoms=["发热", "腹泻"],
+                cite="CN",
+                ask="duration",
+                history="无相关",
+                test="RSV",
+                interpret="信息不足",
+                direction="不确定",
+                focus="补充信息",
+            ),
+        }
+
+    monkeypatch.setattr(provider, "propose", extra)
+    a = profile()
+    s = msg(a, msg(a, begin(a), "发热"), "均无，能喝下")
+    assert s["step"] == "confirm" and "腹泻" not in s["确认"] and "RSV" not in s["plan"]
+    s = msg(a, s, "没有腹泻")
+    assert "腹泻" in s["否认"] and "消化" not in s["topics"] and s["step"] == "duration"
+
+
+def test_summary_in_request(monkeypatch):
+    captured = {}
+
+    def capture(cfg, path, body):
+        captured.update(body)
+        raise ValueError()
+
+    monkeypatch.setattr(provider, "request", capture)
+    monkeypatch.setattr(provider, "local_disabled", lambda cfg: False)
+    a = profile()
+    r = msg(a, begin(a), "今天咳嗽，接触RSV")
+    assert "不可用" in r["model"]["status"]
+    context = json.loads(captured["messages"][1]["content"])
+    assert context["医学依据"]["RSV_TEXT"] == evidence.BY_ID["RSV_TEXT"]["body"]
+    assert context["医学依据"]["AIR"] == evidence.BY_ID["AIR"]["body"]
+
+
+def test_cloud_minimization(monkeypatch):
+    payload = {}
+
+    def capture(cfg, path, body=None):
+        if path == "/models":
+            return {"data": [{"id": "model"}]}
+        payload.update(body)
+        raise ValueError()
+
+    monkeypatch.setattr(provider, "request", capture)
+    a = {**profile(), "X-Model-Session": str(uuid.uuid4())}
+    call(
+        "/model",
+        a,
+        dict(
+            provider="openai",
+            name="model",
+            key="not-a-live-key",
+            base=provider.BASE["openai"],
+            consent=True,
+            budget=50,
+            rate=1,
+        ),
+        "PUT",
+    )
+    call(
+        "/records/conditions",
+        a,
+        dict(text="哮喘，仅供本机查看", at=datetime.now(CN).isoformat()),
+    )
+    msg(a, begin(a), "合成机密，今天咳嗽")
+    data = json.dumps(payload, ensure_ascii=False)
+    assert "咳嗽" in data and all(
+        k not in data
+        for k in ["合成机密", "仅供本机查看", "not-a-live-key", a["X-Child-ID"]]
+    )
+    call("/model", a, method="DELETE")

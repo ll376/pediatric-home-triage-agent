@@ -31,6 +31,8 @@ import {
 } from "lucide-react";
 import Sprout from "./Sprout";
 import "./style.css";
+import { Console, Task, Analysis } from "./Review";
+const modelSession = crypto.randomUUID();
 
 type Row = Record<string, any>;
 const units: Record<string, string> = {
@@ -136,6 +138,7 @@ function Readings({ items }: { items: Row[] }) {
   );
 }
 function App() {
+  const latest = React.useRef<Record<string, number>>({});
   const [page, go] = useState("首页"),
     [children, list] = useState<Row[]>([]),
     [who, select] = useState<Row>({}),
@@ -164,6 +167,7 @@ function App() {
   const active = state.id && state.step !== "report";
   const readings: Row[] = archive.observations || [];
   const auth = (p: Row) => ({
+    "X-Model-Session": modelSession,
     "X-Child-ID": p.id || "",
     "X-Guest-Token": p.token || "",
   });
@@ -213,7 +217,8 @@ function App() {
     say("");
     open("");
     go("首页");
-    changeType("temperature");
+    choose("temperature");
+    value(String(defaults.temperature));
     mode("simulated");
     check("valid");
     connect("sim-01");
@@ -259,20 +264,16 @@ function App() {
     return () => window.removeEventListener("pagehide", leave);
   }, [who]);
   useEffect(() => {
-    if (state.model?.status !== "后台识别中") return;
-    const timer = setInterval(async () => {
-      try {
-        const s = await api("/encounters/" + state.id);
-        if (s.model.status !== "后台识别中")
-          set((prev) =>
-            prev.id === s.id ? { ...prev, model: s.model } : prev,
-          );
-      } catch {
-        clearInterval(timer);
-      }
-    }, 1200);
-    return () => clearInterval(timer);
-  }, [state.id, state.model?.status]);
+    const forget = () => {
+      fetch("/api/v1/model", {
+        headers: { "X-Model-Session": modelSession },
+        method: "DELETE",
+        keepalive: true,
+      }).catch(() => {});
+    };
+    window.addEventListener("pagehide", forget);
+    return () => window.removeEventListener("pagehide", forget);
+  }, []);
   useEffect(() => {
     window.scrollTo(0, 0);
     warn("");
@@ -308,6 +309,8 @@ function App() {
     open(action);
   }
   async function accept(s: Row, panel = false) {
+    if ((latest.current[s.id] || 0) > s.revision) return;
+    latest.current[s.id] = s.revision;
     set(s);
     say("");
     check("valid");
@@ -323,7 +326,12 @@ function App() {
               (x: Row) => x.type === v && x.quality === "valid",
             ),
         );
-        if (next) changeType(next);
+        if (next) {
+          changeType(next);
+          mode("simulated");
+          connect(s.request.device_id);
+          value(String(defaults[next] ?? "未测"));
+        }
       }
       go(panel ? "模拟面板" : "预检中");
     }
@@ -339,7 +347,8 @@ function App() {
       return;
     }
     mode("simulated");
-    changeType("temperature");
+    choose("temperature");
+    value(String(defaults.temperature));
     connect("sim-01");
     await accept(await api("/encounters", { single }), panel);
   }
@@ -374,16 +383,8 @@ function App() {
           {src === "simulated" ? "模拟数据" : "手动记录"}
         </span>
       </div>
-      <p>
-        {state.plan?.length
-          ? "根据" +
-            state.topics.join("、") +
-            "症状，建议记录" +
-            state.plan.map((x: string) => names[x]).join("和") +
-            "，为描述当前情况提供参考。"
-          : "仅供模拟或录入已有合成结果，不对单个数值作诊断。"}
-      </p>
-      {state.retries > 0 && (
+      <Task state={state} names={names} />
+      {state.retry && (
         <p className="alert">上次信号无效或未知，仅可再测一次。</p>
       )}
       <Readings items={state.measurements || []} />
@@ -427,7 +428,11 @@ function App() {
         <div className="fields">
           <label>
             检测项目
-            <select value={type} onChange={(e) => changeType(e.target.value)}>
+            <select
+              disabled={!state.single}
+              value={type}
+              onChange={(e) => changeType(e.target.value)}
+            >
               {Object.keys(names).map((k) => (
                 <option value={k} key={k}>
                   {names[k]}
@@ -438,6 +443,7 @@ function App() {
           <label>
             来源
             <select
+              disabled={!state.single && !units[type]}
               value={src}
               onChange={(e) => {
                 mode(e.target.value);
@@ -446,7 +452,9 @@ function App() {
                 );
               }}
             >
-              {units[type] && <option value="simulated">模拟设备</option>}
+              {(units[type] || !state.single) && (
+                <option value="simulated">模拟设备</option>
+              )}
               <option value="manual">手动录入</option>
             </select>
           </label>
@@ -455,7 +463,12 @@ function App() {
               模拟设备
               <select value={device} onChange={(e) => connect(e.target.value)}>
                 {devices
-                  .filter((x) => x.connected)
+                  .filter(
+                    (x) =>
+                      x.connected &&
+                      x.source === "simulated" &&
+                      x.types.includes(type),
+                  )
                   .map((x) => (
                     <option key={x.id} value={x.id}>
                       {x.name}
@@ -477,7 +490,11 @@ function App() {
                 onChange={(e) => value(e.target.value)}
               />
             ) : (
-              <select value={val} onChange={(e) => value(e.target.value)}>
+              <select
+                aria-label="结果"
+                value={val}
+                onChange={(e) => value(e.target.value)}
+              >
                 {["未测", "阳性", "阴性", "无效"].map((x) => (
                   <option key={x}>{x}</option>
                 ))}
@@ -503,20 +520,32 @@ function App() {
             }).map(([k, n]) => (
               <label key={k}>
                 {n}
-                <input name={k} required />
+                <input
+                  key={type + k}
+                  name={k}
+                  readOnly={!state.single}
+                  defaultValue={state.request?.metadata?.[k] || ""}
+                  required
+                />
               </label>
             ))}
         </div>
         <p>
           {units[type]
             ? "选择来源并核对数值、单位和质量后提交。质量标记不代表设备准确。"
-            : "仅转录现有结果。未核实居家适用性，不推荐试剂。阴性不能排除感染。"}
+            : "仅研究模拟或转录合成结果。未核实居家适用性，不推荐试剂。阴性不能排除感染。"}
         </p>
         <div className="buttons">
           <button className="primary" disabled={busy}>
             {src === "simulated" ? "提交模拟数据" : "确认录入"}
           </button>
+          {!state.single && (
+            <button type="button" disabled={busy} onClick={() => send("跳过")}>
+              暂缺此项，继续评估
+            </button>
+          )}
           <button
+            disabled={busy}
             type="button"
             onClick={() =>
               run(async () =>
@@ -710,14 +739,24 @@ function App() {
           <strong>{page === "首页" ? "健康概览" : title}</strong>
           <div className="buttons">
             {guest ? (
-              <button onClick={() => run(() => load())}>退出访客并清除</button>
+              <button disabled={busy} onClick={() => run(() => load())}>
+                退出访客并清除
+              </button>
             ) : (
-              <button className="ghost" onClick={() => profile("访客模式")}>
+              <button
+                disabled={busy}
+                className="ghost"
+                onClick={() => profile("访客模式")}
+              >
                 <UserRound />
                 访客模式
               </button>
             )}
-            <button className="profile" onClick={() => open("切换儿童")}>
+            <button
+              disabled={busy}
+              className="profile"
+              onClick={() => open("切换儿童")}
+            >
               <b>{who.nickname?.[0] || "+"}</b>
               {who.nickname || "选择儿童"}
               <ChevronDown />
@@ -775,13 +814,17 @@ function App() {
                   <div className="buttons">
                     <button
                       className="primary"
+                      disabled={busy}
                       onClick={() => run(() => begin())}
                     >
                       <Stethoscope />
                       {active ? "继续预检" : "开始预检"}
                       <ArrowRight />
                     </button>
-                    <button onClick={() => run(() => begin(true))}>
+                    <button
+                      disabled={busy}
+                      onClick={() => run(() => begin(true))}
+                    >
                       <Activity />
                       单项检测
                     </button>
@@ -903,7 +946,9 @@ function App() {
                   <small>
                     {state.step === "measure"
                       ? "等待检测"
-                      : "问询 " + (state.turns.length + 1) + " / 5"}
+                      : state.turns.length
+                        ? "问询 " + Math.min(state.turns.length, 5) + " / 5"
+                        : "描述不适"}
                   </small>
                 </div>
                 {state.turns.map((r: Row, i: number) => (
@@ -917,7 +962,7 @@ function App() {
                     <h3>{state.prompt}</h3>
                     <div className="buttons">
                       {state.options.map((x: string) => (
-                        <button key={x} onClick={() => send(x)}>
+                        <button disabled={busy} key={x} onClick={() => send(x)}>
                           {x}
                         </button>
                       ))}
@@ -925,11 +970,42 @@ function App() {
                   </>
                 )}
                 {input}
-                <small>
-                  模型 · {state.model.status}{" "}
-                  {state.model.topic &&
-                    "分类为" + state.model.topic + "，以规则为准"}
+                <small role="status">
+                  {busy
+                    ? "正在核对本轮信息…"
+                    : "模型 · " +
+                      state.model.status +
+                      " " +
+                      (state.model.model || "")}
                 </small>
+                {state.确认.length > 0 && (
+                  <small>
+                    已记录　{state.确认.join("、")}　{state.answers.duration}
+                  </small>
+                )}
+                {state.suspected.length > 0 && (
+                  <small>
+                    模型待核实，未计入判断　{state.suspected.join("、")}
+                  </small>
+                )}
+                {busy && (
+                  <button
+                    className="emergency"
+                    onClick={async () => {
+                      try {
+                        await accept(
+                          await api("/encounters/" + state.id + "/messages", {
+                            text: "有危险信号",
+                          }),
+                        );
+                      } catch {
+                        warn("无法连接，请立即拨打120或就近急诊");
+                      }
+                    }}
+                  >
+                    有危险信号，立即中断
+                  </button>
+                )}
               </section>
               {state.step === "measure" && meter}
             </>
@@ -946,13 +1022,18 @@ function App() {
                   <div className="line" key={d.id}>
                     {d.name}
                     <span className="tag">
-                      {d.connected ? "模拟在线" : "未连接"}
+                      {d.connected
+                        ? d.source === "device"
+                          ? "外接在线"
+                          : "模拟在线"
+                        : "未连接"}
                     </span>
                   </div>
                 ))}
                 {state.step !== "measure" && (
                   <button
                     className="primary mt-4"
+                    disabled={busy}
                     onClick={() => run(() => begin(true, true))}
                   >
                     {active ? "先完成安全问询" : "开始模拟检测"}
@@ -1117,6 +1198,7 @@ function App() {
                   </div>
                 ))}
                 <Readings items={report.measurements} />
+                <Analysis report={report} names={names} />
                 <p>{report.against}</p>
                 {report.history?.length > 0 && (
                   <details>
@@ -1126,7 +1208,7 @@ function App() {
                 )}
                 {state.report === report && (
                   <small>
-                    本地模型 · {state.model.status} {state.model.topic}{" "}
+                    模型 · {state.model.status} {state.model.model}{" "}
                     {state.model.ms != null && state.model.ms + " ms"}
                   </small>
                 )}
@@ -1139,7 +1221,7 @@ function App() {
                 {danger}
                 <details>
                   <summary>
-                    查看指南索引与适用范围（{report.refs.length}）
+                    查看指南摘要与适用范围（{report.refs.length}）
                   </summary>
                   {report.refs.map((x: Row) => (
                     <p key={x.id}>
@@ -1147,6 +1229,8 @@ function App() {
                         {x.title}
                       </a>
                       <small>
+                        {x.id} · {x.body} {x.kind === "原文短引" && x.license}
+                        <br />
                         {x.version} · {x.section} · {x.region} · {x.min_month}{" "}
                         至未满 {x.max_exclusive} 个月 · {x.review}
                       </small>
@@ -1179,9 +1263,14 @@ function App() {
                     )}
                   </>
                 )}
-                <button onClick={() => go("首页")}>返回首页</button>
+                <button disabled={busy} onClick={() => go("首页")}>
+                  返回首页
+                </button>
               </div>
             </>
+          )}
+          {page === "设置" && !guest && (
+            <Console api={api} run={run} busy={busy} />
           )}
           {page === "设置" && (
             <section className="box">
@@ -1202,7 +1291,7 @@ function App() {
                 SQLite，未加密。访客使用内存，不上传文件，不使用模型，不保存历史。
               </p>
               <p>
-                本地模型仅辅助分类。结果按实际调用显示，失败时使用规则。没有接入真实医疗设备。
+                专业模型提出候选，安全规则独立复核。结果按实际调用显示，失败时使用规则。没有接入真实医疗设备。
               </p>
               <p>
                 复测提醒只在网页打开并选中相应档案时显示。语音输入暂未启用，请使用文字。

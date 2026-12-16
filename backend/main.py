@@ -6,7 +6,6 @@ import subprocess
 import sys
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager, suppress
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -23,15 +22,11 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import storage as db, provider, planner, tools, evidence as kb
 from . import triage as t
-
-pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="symptom")
+from .adapter import bridges
 
 
 @asynccontextmanager
 async def lifespan(app):
-    global pool
-    pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="symptom")
-
     async def cleanup():
         while True:
             await asyncio.sleep(60)
@@ -45,7 +40,7 @@ async def lifespan(app):
         task.cancel()
         with suppress(asyncio.CancelledError):
             await task
-        pool.shutdown(wait=True, cancel_futures=True)
+        provider.sessions.clear()
         guests.clear()
         db.engine.dispose()
 
@@ -224,7 +219,7 @@ def bulletin():
 
 @app.get(api + "/devices")
 def devices():
-    return db.devices
+    return db.devices + bridges.devices()
 
 
 @app.get(api + "/evidence")
@@ -433,7 +428,7 @@ def knowledge(q: str = "呼吸", months: int = 36):
     return dict(
         documents=len({x["doc"] for x in kb.ROWS}),
         chunks=len(kb.ROWS),
-        full_text=0,
+        full_text=sum(x["kind"] == "原文短引" for x in kb.ROWS),
         ready=bool(kb.search(["危险"], months)),
         hits=hits,
         tests=planner.REGISTRY,
@@ -477,6 +472,7 @@ def send(eid: str, body: Msg, auth=Auth, key=Depends(provider.session)):
 def finish(eid: str, auth=Auth):
     def stop(s):
         require(s["step"] == "measure", "尚未完成安全筛查", 409)
+        s["revision"] += 1
         t.finish(s)
 
     return change(auth, eid, stop)
@@ -490,7 +486,12 @@ def report(eid: str, auth=Auth):
 
 
 @app.post(api + "/observations")
-def observe(body: Observation, auth=Auth, key=Depends(provider.session)):
+def observe(
+    body: Observation,
+    auth=Auth,
+    key=Depends(provider.session),
+    x_device_proof: str = Header(default="", max_length=512),
+):
     require(body.child_id == auth[0])
     require(
         not isinstance(body.value, str) or body.type in t.IVD,
@@ -510,6 +511,12 @@ def observe(body: Observation, auth=Auth, key=Depends(provider.session)):
             "仅接收本次预检当日且不晚于当前的测量",
             422,
         )
+        if body.source == "device":
+            require(
+                bridges.verified(x.copy(), x_device_proof),
+                "外接设备未登记或凭据无效",
+                409,
+            )
         x.update(age_months=m, age_days=days)
         if body.source == "manual":
             require(body.device_id == "manual", "手动来源不匹配", 422)
@@ -517,7 +524,7 @@ def observe(body: Observation, auth=Auth, key=Depends(provider.session)):
             d = next(
                 (
                     d
-                    for d in db.devices
+                    for d in devices()
                     if d["id"] == body.device_id and d["source"] == body.source
                 ),
                 None,
@@ -533,6 +540,12 @@ def observe(body: Observation, auth=Auth, key=Depends(provider.session)):
                 422,
             )
         if body.type in t.IVD:
+            require(
+                body.source == "manual"
+                or ("呼吸" in s["topics"] and body.type in s["plan"]),
+                "模拟抗原需要有效检测任务",
+                422,
+            )
             require(
                 (
                     body.source == "manual"

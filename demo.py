@@ -1,83 +1,91 @@
-"""Run a real, local end-to-end smoke test against the running application."""
+"""Five synthetic encounters on an already running V2 HTTP service."""
 
-import json
-import time
-import uuid
-from datetime import datetime, timedelta, timezone
-
+from datetime import datetime, timezone, timedelta
+from uuid import uuid4
 import httpx
 
 
+def now():
+    return datetime.now(timezone(timedelta(hours=8)))
+
+
 def run():
-    now = lambda: datetime.now(timezone(timedelta(hours=8)))
-    with httpx.Client(base_url="http://127.0.0.1:8765/api/v1/", trust_env=False) as api:
+    with httpx.Client(
+        base_url="http://127.0.0.1:8767/api/v1/", trust_env=False, timeout=60
+    ) as c:
 
         def post(path, **data):
-            return api.post(path, json=data).raise_for_status().json()
+            return c.post(path, json=data).raise_for_status().json()
 
-        p = post(
+        assert c.get("model").json()["ready"]
+        person = post(
             "children",
-            birth=str(now().date() - timedelta(days=1100)),
-            nickname="小禾（合成）",
+            nickname="芽芽",
+            birth=str(now().date() - timedelta(days=1260)),
             synthetic=True,
         )
-        api.headers["X-Child-ID"] = p["id"]
-        for chief in [
-            "孩子今天一直咳嗽",
-            "拉肚子三次",
-            "发热",
-            "孩子嘴唇发紫，呼吸困难",
-        ]:
+        c.headers["X-Child-ID"] = person["id"]
+        cases = [
+            ("今天咳嗽、鼻塞，呼吸平稳", "无法评估"),
+            ("今天发烧，精神好，喝水正常，尿量正常", "居家观察"),
+            ("昨天腹泻，吐了两次", "无法评估"),
+            ("昨天咳嗽，呼吸正常，同班接触RSV", "无法评估"),
+            ("今天咳嗽，呼吸平稳", "紧急就医"),
+        ]
+        for chief, expected in cases:
             s = post("encounters")
             path = "encounters/" + s["id"]
-            s = post(path + "/messages", text=chief)
-            for _ in range(100):
-                if s["model"]["status"] != "后台识别中":
+            for _ in range(16):
+                if s["report"]:
                     break
-                time.sleep(0.2)
-                s = api.get(path).raise_for_status().json()
-            if "发紫" not in chief:
-                assert s["model"]["status"] == "成功", s["model"]
-            else:
-                assert s["risk"] == "紧急就医" and s["model"]["status"] == "未调用"
-            while "options" in s:
-                s = post(path + "/messages", text=s["options"][0])
-            for typ in s["plan"]:
-                val, unit = {
-                    "temperature": (38.1, "°C"),
-                    "respiratory_rate": (24, "次/分钟"),
-                    "spo2": (98, "%"),
-                }[typ]
-                s = post(
-                    "observations",
-                    observation_id=str(uuid.uuid4()),
-                    child_id=p["id"],
-                    encounter_id=s["id"],
-                    device_id="sim-01",
-                    type=typ,
-                    value=val,
-                    unit=unit,
-                    source="simulated",
-                    quality="valid",
-                    method="软件模拟",
-                    metadata={},
-                    measured_at=now().isoformat(),
+                if s["step"] == "chief":
+                    s = post(path + "/messages", text=chief)
+                elif expected == "紧急就医" and s["measurements"]:
+                    s = post(path + "/messages", text="突然喘不过气，嘴唇发紫")
+                elif s["step"] == "measure":
+                    task = s["request"]
+                    kind = task["test_id"]
+                    val = {
+                        "temperature": 38.3,
+                        "respiratory_rate": 23,
+                        "heart_rate": 101,
+                        "spo2": 98,
+                        "RSV": "阴性",
+                    }[kind]
+                    s = post(
+                        "observations",
+                        child_id=person["id"],
+                        encounter_id=s["id"],
+                        observation_id=str(uuid4()),
+                        type=kind,
+                        value=val,
+                        unit=task["unit"],
+                        source="simulated",
+                        method="课程研究模拟",
+                        quality="valid",
+                        metadata=task.get("metadata", {}),
+                        device_id=task["device_id"],
+                        measured_at=now().isoformat(),
+                    )
+                else:
+                    s = post(path + "/messages", text=s["options"][0])
+                print(
+                    chief,
+                    s["step"],
+                    s["model"]["status"],
+                    s["model"].get("ms"),
+                    s["plan"],
+                    flush=True,
                 )
-            report = api.get(path + "/report").raise_for_status().json()
-            assert report["refs"] and report["risk"]
-            print(
-                json.dumps(
-                    [
-                        chief,
-                        s["model"],
-                        s["plan"],
-                        report["risk"],
-                        [d["id"] for d in report["refs"]],
-                    ],
-                    ensure_ascii=False,
-                ),
-                flush=True,
-            )
+                if s["risk"] != "紧急就医":
+                    assert s["model"]["status"] == "成功"
+            report = c.get(path + "/report").raise_for_status().json()
+            assert report["risk"] == expected and report["refs"]
+            if "RSV" in chief:
+                assert "RSV" in s["valid"] and "RSV_TEXT" in s["model"]["evidence"]
+            if expected == "紧急就医":
+                assert s["model"]["status"] == "未调用"
+            print("完成", expected, flush=True)
 
 
 if __name__ == "__main__":

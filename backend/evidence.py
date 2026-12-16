@@ -1,4 +1,4 @@
-"""Curated Chinese fact summaries, never scraped guideline text."""
+"""Curated summaries and one attributed CDC excerpt."""
 
 import hashlib
 import sqlite3
@@ -110,7 +110,10 @@ def catalog():
                 scene=scene,
                 tags=tags,
                 body=body,
-                license="自撰事实摘要，禁止据此转载原文",
+                kind="原文短引" if code == "RSV_TEXT" else "自撰事实摘要",
+                license="Source: CDC · 仅引一条事实。引用不表示 CDC、ATSDR、HHS 或美国政府认可本产品。"
+                if code == "RSV_TEXT"
+                else "自撰事实摘要，禁止据此转载原文",
                 review="未专业审核",
                 limit="仅限所列场景与月龄的合成研究",
                 updated="2026-12-16",

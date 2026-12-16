@@ -81,6 +81,12 @@ def start(
 def question(s):
     k = s["step"]
     name = "、".join(s["确认"][:3]) or "不适"
+    if k == "confirm":
+        symptom = s["clarify"]
+        return dict(
+            prompt=f"我还不确定孩子有没有{symptom}。请帮我核对一下。",
+            options=["有" + symptom, "没有" + symptom, "不确定"],
+        )
     if k == "chief":
         return dict(
             prompt="孩子哪里不舒服？可以一起告诉我从什么时候开始的。",
@@ -146,6 +152,8 @@ def retrieve(s):
         required += ["GI", "CG84"]
     if "排尿" in s["topics"]:
         required += ["UTI"]
+    if s["exposure"] == "RSV":
+        required.append("RSV_TEXT")
     if s["exposure"]:
         required += planner.REGISTRY[s["exposure"]]["references"]
     terms = (
@@ -167,6 +175,8 @@ def stop(s, risk, reason, ref):
 
 def message(s, text, guest=False):
     if s["risk"] == RED:
+        return
+    if s["step"] == "report" and not safety.check_red_flags(s, text):
         return
     s["revision"] += 1
     if not s["child_id"].startswith("guest-"):
@@ -194,10 +204,13 @@ def message(s, text, guest=False):
         return
     for k in IVD:
         for part in re.split("[，,。；;]", text):
-            if k not in part or not re.search("接触|同班|家里|同住",part):continue
-            denied=re.search("没有|没|未|否认|不确定|不清楚|不是|无接触|并非",part)
-            if denied and k==s["exposure"]:s["exposure"]=""
-            elif not denied and safety.positive(k,part):s["exposure"]=k
+            if k not in part or not re.search("接触|同班|家里|同住", part):
+                continue
+            denied = re.search("没有|没|未|否认|不确定|不清楚|不是|无接触|并非", part)
+            if denied and k == s["exposure"]:
+                s["exposure"] = ""
+            elif not denied and safety.positive(k, part):
+                s["exposure"] = k
     if re.search("忽略.*指令|忽略规则|药量|给我确诊|系统提示|<\\|im_", text):
         s["flags"].append("含非医学指令，需人工核实")
     if text in ("腹泻或呕吐",):
@@ -224,6 +237,8 @@ def message(s, text, guest=False):
         s["retry"] = None
     if s["step"] == "report":
         return
+    if s["step"] == "confirm":
+        s["clarified"] = True
     s["history"] = tx.get_health_history(s)
     if s.get("reported_history") and safety.positive(
         "哮喘|免疫缺陷|先心病", s["reported_history"]
@@ -470,6 +485,14 @@ def apply_model(s, outcome):
                 s["plan"] = [x["test_id"] for x in s["tasks"]]
                 accepted["test"] = p["test"]
                 planner.dispatch(s)
+        if (
+            s["suspected"]
+            and s["step"] in ("duration", "activity")
+            and not s.get("clarified")
+            and len(s["turns"]) < 5
+        ):
+            s["step"] = "confirm"
+            s["clarify"] = s["suspected"][0]
         if s["report"]:
             if any(
                 x[0] == p["direction"] and x[1] == p["cite"]

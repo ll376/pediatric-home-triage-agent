@@ -3,7 +3,7 @@
     "source": "CN",
     "url": "https://www.nhc.gov.cn/xcs/kpzs/202002/a4be2cea034b4e1c8e2a1b8b337ad6d8.shtml",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "CN",
       "BABY"
@@ -15,7 +15,7 @@
     "source": "AIR",
     "url": "https://www.nhc.gov.cn/xcs/c100122/202601/b805b5cc607941f1a4445a8b297bf4e9.shtml",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "AIR",
       "RATE"
@@ -27,7 +27,7 @@
     "source": "GI",
     "url": "https://www.nhc.gov.cn/cms-search/downFiles/67400070881e472c91e8abb995795b5d.pdf",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "GI"
     ],
@@ -39,7 +39,7 @@
     "source": "IMCI",
     "url": "https://cdn.who.int/media/docs/default-source/mca-documents/child/imci-integrated-management-of-childhood-illness/imci-in-service-training/imci-chart-booklet.pdf",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "IMCI"
     ],
@@ -51,7 +51,7 @@
     "source": "NG143",
     "url": "https://www.nice.org.uk/guidance/ng143/chapter/Recommendations",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "NG143",
       "F3",
@@ -70,7 +70,7 @@
     "source": "NG9",
     "url": "https://www.nice.org.uk/guidance/ng9/chapter/Recommendations",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "NG9"
     ],
@@ -82,7 +82,7 @@
     "source": "CG84",
     "url": "https://www.nice.org.uk/guidance/cg84/chapter/Recommendations",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "CG84"
     ],
@@ -94,11 +94,11 @@
     "source": "AAP",
     "url": "https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "AAP"
     ],
-    "sha256": "23844bd0cd6a9517638ad1f73666420c29af6951e32973bc4e9efb69aafc3e69",
+    "sha256": "1c27dbfd983876f4842da414dfc28e794f7b8f18d0d3ffe308322ba48a091ce4",
     "parsed_sections": 27,
     "status": "已解析，需人工复核"
   },
@@ -106,7 +106,7 @@
     "source": "DM",
     "url": "https://www.nice.org.uk/guidance/ng18/chapter/recommendations",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "DM"
     ],
@@ -118,7 +118,7 @@
     "source": "YI",
     "url": "https://iris.who.int/bitstream/handle/10665/379727/9789240102903-eng.pdf",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "NEO"
     ],
@@ -129,7 +129,7 @@
     "source": "UTI",
     "url": "https://www.nice.org.uk/guidance/ng224/chapter/Recommendations",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "UTI",
       "URINE"
@@ -142,7 +142,7 @@
     "source": "SEP",
     "url": "https://www.nice.org.uk/guidance/ng254/chapter/Evaluating-risk-level",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "SEPSIS",
       "SBP",
@@ -156,19 +156,18 @@
     "source": "PED",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3789232/",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "VITAL"
     ],
-    "sha256": "bae570d22f6199a348a909e9dbc8ee7f95bb726f2225a39fc533717f0b2e7908",
-    "parsed_sections": 1,
-    "status": "已解析，需人工复核"
+    "status": "未能自动核对",
+    "error": "ValueError"
   },
   {
     "source": "KIT",
     "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251749.pdf",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "KIT"
     ],
@@ -179,7 +178,7 @@
     "source": "FLU",
     "url": "https://www.cdc.gov/flu/hcp/testing-methods/clinician_guidance_ridt.html",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "FLU"
     ],
@@ -191,9 +190,10 @@
     "source": "RSV",
     "url": "https://www.cdc.gov/rsv/hcp/clinical-overview/diagnostic-testing.html",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
-      "RSV"
+      "RSV",
+      "RSV_TEXT"
     ],
     "sha256": "a93ca48fce56c0ff3a0d3ee7e2da6a1400c5782822372a724cbd470754d25956",
     "parsed_sections": 18,
@@ -205,7 +205,7 @@
     "source": "GAS",
     "url": "https://www.cdc.gov/group-a-strep/hcp/clinical-guidance/strep-throat.html",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "GAS"
     ],
@@ -217,7 +217,7 @@
     "source": "NMPA",
     "url": "https://english.nmpa.gov.cn/2022-03/15/c_725712.htm",
     "review": "人工摘要，需独立审核",
-    "permission": "仅在内存核对公开页面，不收录原文",
+    "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "IVDLIMIT"
     ],

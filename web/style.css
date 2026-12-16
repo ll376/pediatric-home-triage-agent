@@ -652,3 +652,62 @@ a {
     background: white;
   }
 }
+
+.taskBox {
+  padding: 20px;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #e8f5ec, #f6f9ed);
+  margin: 16px 0;
+}
+.taskBox h3 {
+  font-size: 25px;
+  color: #166652;
+  margin: 6px 0;
+}
+.taskBox small {
+  display: block;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+.tiles span {
+  background: #f1f6f2;
+  font-size: 13px;
+  padding: 12px;
+  border-radius: 12px;
+}
+.tiles b {
+  display: block;
+  font-size: 18px;
+  color: #166652;
+}
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 15px 0;
+}
+.consent input {
+  width: 18px;
+  min-height: 20px;
+}
+.emergency {
+  background: #fff2ed;
+  color: #972f1c;
+  margin-top: 14px;
+}
+@media (max-width: 520px) {
+  .tiles {
+    gap: 5px;
+  }
+  .tiles span {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .tiles b {
+    font-size: 14px;
+  }
+}
