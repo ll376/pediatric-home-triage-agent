@@ -4,11 +4,11 @@
 
 ## 规则如何使用证据
 
-- [国家卫健委家庭观察资料](https://www.nhc.gov.cn/xcs/kpzs/202002/a4be2cea034b4e1c8e2a1b8b337ad6d8.shtml)、[WHO IMCI](https://cdn.who.int/media/docs/default-source/mca-documents/child/imci-integrated-management-of-childhood-illness/imci-in-service-training/imci-chart-booklet.pdf) 和 [低龄婴儿资料](https://iris.who.int/bitstream/handle/10665/379727/9789240102903-eng.pdf?sequence=1) 支持危险信号筛查。风险优先于对话、设备及模型。中文近义词表和转介强度是项目保守实现，未逐词逐项得到指南授权。否定、并列、双重否定、口语和错别字仍可能漏识别或误报。
-- [NICE NG143](https://www.nice.org.uk/guidance/ng143/chapter/Recommendations) 仅用于未满五岁。未满三个月报告发热即中断，未满一岁普通症状也转介。后者是原型保护策略。婴儿按出生日期计算日龄及整月，WHO 0–59 天资料只作补充。新生儿独立科室提示。
+- [国家卫健委家庭观察资料](https://www.nhc.gov.cn/xcs/kpzs/202002/a4be2cea034b4e1c8e2a1b8b337ad6d8.shtml)、[WHO IMCI](https://cdn.who.int/media/docs/default-source/mca-documents/child/imci-integrated-management-of-childhood-illness/imci-in-service-training/imci-chart-booklet.pdf) 和 [低龄婴儿资料](https://www.who.int/publications/i/item/9789240102903/) 支持危险信号筛查。风险优先于对话、设备及模型。中文近义词表和转介强度是项目保守实现，未逐词逐项得到指南授权。否定、并列、双重否定、口语和错别字仍可能漏识别或误报。
+- [NICE NG143](https://www.nice.org.uk/guidance/ng143/chapter/Recommendations) 仅用于未满五岁。未满三个月报告发热即中断，未满一岁普通症状也转介。后者是原型保护策略。婴儿按出生日期计算日龄及整月，WHO 0–59 天资料仅在出生后不足 60 天时作补充，不用两整月替代 60 天。新生儿独立科室提示。
 - [国内呼吸观察](https://www.nhc.gov.cn/xcs/c100122/202601/b805b5cc607941f1a4445a8b297bf4e9.shtml) 与 NICE 在呼吸频率边界用词不同。超过 12 月且未满 60 月的每分钟 40 次不输出低风险，超过 40 次进入复核。其余年龄不能套用这条。
 - [NG254](https://www.nice.org.uk/guidance/ng254/chapter/Evaluating-risk-level) 属临床疑似脓毒症评估。[5–11 岁分表](https://www.nice.org.uk/guidance/ng254/chapter/Evaluating-risk-level) 与 12 岁收缩压条目用于模拟异常提示。测量模块在缺少该临床场景时仍可能保守转介。低氧中断、单次高温转介和婴儿提前停止是工程防护，不能称为家庭诊断阈值。血压不自动安排，缺少身高百分位或成对测量时不判断正常。个人基线与单次读数均不能抵消危险症状。
-- 模拟居家观察仅适用于受限的孤立发热场景。条件包括 12 至不足 60 月、当天起病、危险表现核对、精神饮水排尿无已知变化、单条有效模拟体温、没有相关史或未决症状，且 NG143、CARE、AAP 依据齐全。代码的 38 至不足 40 只是合成研究窗口，[AAP](https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx) 提醒应注意反复高温，并没有验证这个窗口安全。未完整执行 NICE 临床评估。不能用于真人。
+- 模拟居家观察仅适用于受限的孤立发热场景。条件包括 12 至不足 60 月、当天起病、危险表现核对、精神饮水排尿无已知变化、单条有效模拟体温、没有相关史或未决症状，且 NG143、CARE、AAP 依据齐全。代码的 38 至不足 40 只是合成研究窗口，[AAP](https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx) 提醒应注意反复高温，并没有验证这个窗口安全。自述达到 40°C 时也会保守转介，保留为自述，不写作设备读数。未完整执行 NICE 临床评估。不能用于真人。
 - [FDA K251749 第 4 页](https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251749.pdf) 给出美国四联产品的预期用途。仅在有呼吸道症状、满足年龄和早期病程、明确相应接触线索、无紧急情况且有模拟试剂时，展示其中一个通道。病程限制和选通道是课堂策略。未验证国内注册、完整包装说明书、性能或家庭使用资格。阴性不排除感染，无效不解释，最多再测一次。其他九组扩展项目关闭。无家庭采血操作。
 - 医疗方向来自已知事实和证据交集，只有呼吸道感染、胃肠炎、尿路感染等有限提示。支持信息及未见表现分别陈列，不能诊断、给概率、用药或剂量。未建立逐疾病反证评分。检索失效、同编号内容冲突、读数矛盾、用户资料不足和模型异常分别记录。冲突检测仅覆盖明示条件，无法自动发现所有跨指南矛盾。
 

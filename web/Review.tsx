@@ -185,6 +185,7 @@ export function Console({ api, run, busy }: Row) {
             }
             onClick={() =>
               run(async () => {
+                test({});
                 test(await api("/model/probe", {}));
                 apply(await api("/model"));
               })
@@ -205,6 +206,7 @@ export function Console({ api, run, busy }: Row) {
             删除密钥并恢复本机
           </button>
         </div>
+        {busy && <p role="status">正在请求本机服务，请稍候…</p>}
         {reply.status && (
           <div role="status">
             <p>
@@ -354,6 +356,15 @@ export function Analysis({ report, names }: Row) {
         {report.profile?.nickname} · {report.urgency} · {report.profile?.sex} ·{" "}
         {report.profile?.birth}
       </p>
+      {report.reported_temperature != null && (
+        <p>自述体温　{report.reported_temperature} °C（未经设备确认）</p>
+      )}
+      {!!report.cancelled?.length && (
+        <p>
+          已停止后续检测　
+          {report.cancelled.map((k: string) => names[k] || k).join("、")}
+        </p>
+      )}
       {report.model_role?.focus && (
         <small>
           模型整理重点 · {report.model_role.focus}　

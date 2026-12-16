@@ -29,7 +29,7 @@ DOC.update(
             "WHO · Serious bacterial infections in infants 0–59 days",
             "2024",
             "全球",
-            "https://iris.who.int/bitstream/handle/10665/379727/9789240102903-eng.pdf",
+            "https://www.who.int/publications/i/item/9789240102903/",
         ),
         "UTI": (
             "NICE NG224 · Urinary tract infection in under 16s",
@@ -115,7 +115,9 @@ def catalog():
                 if code == "RSV_TEXT"
                 else "自撰事实摘要，禁止据此转载原文",
                 review="未专业审核",
-                limit="仅限所列场景与月龄的合成研究",
+                limit="仅0至59天，须核对精确日龄"
+                if code == "NEO"
+                else "仅限所列场景与月龄的合成研究",
                 updated="2026-12-16",
             )
         )

@@ -445,6 +445,7 @@ def enhance(auth, result, key):
         or result["signals"]
         or result["single"]
         or result["risk"] == t.VISIT
+        or result["answers"].get("danger") == "不确定"
         or "含非医学指令，需人工核实" in result["flags"]
     ):
         return result
@@ -459,13 +460,16 @@ def enhance(auth, result, key):
 
 @app.post(api + "/encounters/{eid}/messages")
 def send(eid: str, body: Msg, auth=Auth, key=Depends(provider.session)):
-    return enhance(
-        auth,
-        change(
-            auth, eid, lambda s: t.message(s, body.text, auth[0].startswith("guest-"))
-        ),
-        key,
-    )
+    changed = False
+
+    def receive(s):
+        nonlocal changed
+        revision = s["revision"]
+        t.message(s, body.text, auth[0].startswith("guest-"))
+        changed = s["revision"] != revision
+
+    result = change(auth, eid, receive)
+    return enhance(auth, result, key) if changed else result
 
 
 @app.post(api + "/encounters/{eid}/finish")

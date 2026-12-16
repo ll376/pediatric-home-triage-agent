@@ -73,7 +73,7 @@ elseif(!$env:MODEL_URL -and !(Test-Endpoint "http://127.0.0.1:18087/health")){
 }
 try {
  Write-Host "Synthetic data only. Local app: $url   API: $url/docs   Ctrl+C to stop."
- if(!$NoBrowser){Start-Process -FilePath powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile -Command "for($i=0;$i -lt 40;$i++){try{if((Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8767/api/v1/status).StatusCode -eq 200){Start-Process http://127.0.0.1:8767;break}}catch{};Start-Sleep -Milliseconds 500}"'}
- & $py -m uvicorn backend.main:app --host 127.0.0.1 --port 8767 --no-access-log
+ if($NoBrowser){& $py run_server.py --no-browser}
+ else {& $py run_server.py}
  Check-Exit
 } finally {if($model -and !$model.HasExited){Stop-Process -Id $model.Id}}

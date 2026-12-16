@@ -1,8 +1,22 @@
 """Synthetic engineering expectations only. No clinical ground truth."""
 
-from test_flow import profile, begin, flow, msg, read, call, t, CN, datetime
+from test_flow import (
+    cleanup_engine as cleanup_engine,  # expose the autouse fixture for standalone runs
+    profile,
+    begin,
+    flow,
+    msg,
+    read,
+    call,
+    t,
+    CN,
+    datetime,
+)
 from backend import provider, evidence, planner, tools
-import pytest, uuid, json, threading
+import pytest
+import uuid
+import json
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 
@@ -416,3 +430,107 @@ def test_cloud_minimization(monkeypatch):
         for k in ["合成机密", "仅供本机查看", "not-a-live-key", a["X-Child-ID"]]
     )
     call("/model", a, method="DELETE")
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "嘴唇变成蓝色",
+        "喘不上来气",
+        "喘不过来",
+        "水完全咽不下去",
+        "怎么喊也不醒",
+        "突然没了意识",
+        "喝水全都吐出来了",
+        "已经不呼吸了",
+        "抽搐过，现在正常了",
+        "今天没有咳嗽，但刚刚晕过去了",
+    ],
+)
+def test_additional_interruption(phrase):
+    a = profile()
+    r = msg(a, begin(a), phrase)
+    assert r["risk"] == t.RED and not r["plan"] and not r["audit"]
+
+
+def test_report_excludes_completed_measurement_from_missing():
+    a = profile()
+    r = read(a, flow(a, "咳嗽"), type="spo2", value=90, unit="%")
+    assert r["risk"] == t.RED and "spo2" not in r["report"]["unknown"]
+    assert r["report"]["cancelled"] == ["respiratory_rate"]
+
+
+def test_typed_fever_not_a_sensor_or_overridden_by_demo():
+    a = profile()
+    r = msg(a, begin(a), "孩子今天发烧，刚刚体温40.5度")
+    assert r["risk"] == t.VISIT and r["report"]["decision_refs"] == ["AAP"]
+    assert not r["measurements"] and r["reported_temperature"] == 40.5
+
+
+def test_fever_duration_correction():
+    a = profile()
+    s = msg(a, begin(a), "今天发烧")
+    r = msg(a, s, "都没有，能喝水。刚刚说错了，已经发热五天")
+    assert r["risk"] == t.VISIT and r["answers"]["duration"] == "五天"
+
+
+def test_unknown_danger_does_not_wait_for_model(monkeypatch):
+    a = profile()
+    s = msg(a, begin(a), "今天发热")
+
+    def disallowed(*args):
+        raise AssertionError("must not wait for a model")
+
+    monkeypatch.setattr(provider, "propose", disallowed)
+    assert msg(a, s, "不确定")["risk"] == t.UNKNOWN
+
+
+def test_multi_negation_and_correction():
+    a = profile()
+    s = msg(a, begin(a), "今天没有咳嗽、发烧和腹痛，只有腹泻")
+    assert set(s["否认"]) == {"咳嗽", "发热", "腹痛"} and s["确认"] == ["腹泻"]
+    s = msg(a, s, "均无，能喝下。说错了，其实发烧了")
+    assert "发热" in s["确认"] and "发热" not in s["否认"]
+
+
+def test_post_report_calls_do_not_resubmit(monkeypatch):
+    a = profile()
+    s = read(a, flow(a, "今天发热"))
+    assert s["risk"] == t.HOME
+
+    def disallowed(*args):
+        raise AssertionError("no model resubmission")
+
+    monkeypatch.setattr(provider, "propose", disallowed)
+    assert msg(a, s, "收到")["revision"] == s["revision"]
+    assert msg(a, s, "现在叫不醒")["risk"] == t.RED
+
+
+def test_neonatal_age_exact_day():
+    from datetime import date
+    from backend import triage
+
+    for birth, day, expected in [
+        ("2026-01-01", "2026-03-01", True),
+        ("2026-07-01", "2026-08-30", False),
+    ]:
+        s = triage.start("test", "test", birth, date.fromisoformat(day), False, {})
+        triage.message(s, "今天鼻塞")
+        assert ("NEO" in {x["id"] for x in s["refs"]}) is expected
+
+
+def test_ambiguous_exposure_is_not_a_recommendation():
+    a = profile()
+    r = flow(a, "今天咳嗽，接触过甲流，后来核实并没有接触过甲流")
+    assert "甲流" not in r["plan"]
+
+
+def test_no_disclosure_when_browser_fails(monkeypatch, caplog):
+    import run_server
+
+    def blocked(_):
+        raise OSError("private-internal-error")
+
+    monkeypatch.setattr(run_server.webbrowser, "open", blocked)
+    run_server.open_browser()
+    assert "private-internal-error" not in caplog.text

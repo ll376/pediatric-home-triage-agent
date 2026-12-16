@@ -98,7 +98,7 @@
     "summaries": [
       "AAP"
     ],
-    "sha256": "1c27dbfd983876f4842da414dfc28e794f7b8f18d0d3ffe308322ba48a091ce4",
+    "sha256": "46b0d39085dcbde80488cdc68f58913fcd5ac1a1762a30113b231e2449fedf12",
     "parsed_sections": 27,
     "status": "已解析，需人工复核"
   },
@@ -116,14 +116,15 @@
   },
   {
     "source": "YI",
-    "url": "https://iris.who.int/bitstream/handle/10665/379727/9789240102903-eng.pdf",
+    "url": "https://www.who.int/publications/i/item/9789240102903/",
     "review": "人工摘要，需独立审核",
     "permission": "内存核对，未复制全文，CDC 短引单独核验",
     "summaries": [
       "NEO"
     ],
-    "status": "未能自动核对",
-    "error": "ValueError"
+    "sha256": "d1965bee4d94f5bc37886ec9e84a07ec885f3b70666a44f14432dd26379a57b1",
+    "parsed_sections": 6,
+    "status": "已解析，需人工复核"
   },
   {
     "source": "UTI",
@@ -160,8 +161,9 @@
     "summaries": [
       "VITAL"
     ],
-    "status": "未能自动核对",
-    "error": "ValueError"
+    "sha256": "9ee1e8ab4a9686e17d4bb91ea701bf2621d73db180fc0db70dc7b6c12ea265e8",
+    "parsed_sections": 142,
+    "status": "已解析，需人工复核"
   },
   {
     "source": "KIT",

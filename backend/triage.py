@@ -59,6 +59,7 @@ def start(
         facts={},
         severity="未知",
         exposure="",
+        reported_temperature=None,
         unavailable=unavailable or [],
         skipped=[],
         tasks=[],
@@ -193,12 +194,14 @@ def message(s, text, guest=False):
         return stop(s, RED, "未满三个月并报告发热，需立即评估。", "BABY")
     if alert:
         return stop(s, *alert)
+    if (s.get("reported_temperature") or 0) >= 40:
+        return stop(s, VISIT, "自述高温需现在联系儿科复核，不用等待设备或模型。", "AAP")
     if s["months"] < 12:
         return stop(
             s,
             VISIT,
             "婴儿独立路径，请现在联系儿科面诊，不等待检测。",
-            "NEO" if s["days"] < 60 and s["months"] < 2 else "CN",
+            "NEO" if s["days"] < 60 else "CN",
         )
     if s["risk"]:
         return
@@ -421,6 +424,8 @@ def generate_precheck_report(s, missing: list[str]) -> dict:
         allergies=s["records"].get("allergies", []),
         model_role=accepted,
         quality_flags=s["flags"],
+        reported_temperature=s.get("reported_temperature"),
+        cancelled=s.get("cancelled", []),
         baseline=s["baseline"],
         followup="记录饮水、尿量及症状变化，出现危险信号立即求助。"
         if risk != RED
@@ -434,7 +439,14 @@ def finish(s):
         for k in requirements(s)
         if s["answers"].get(k, "不确定") == "不确定"
     ]
-    missing += s["未知"] + s["flags"] + s["skipped"] + s["plan"]
+    pending = [k for k in s["plan"] if k not in s["valid"]]
+    s["cancelled"] = pending if s["risk"] in (RED, VISIT) else []
+    missing += (
+        s["未知"]
+        + s["flags"]
+        + s["skipped"]
+        + [k for k in pending if k not in s["cancelled"]]
+    )
     if not s["refs"]:
         missing.append("未找到适龄依据")
     if not s["topics"]:

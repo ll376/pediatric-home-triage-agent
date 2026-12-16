@@ -27,6 +27,7 @@ def age(birth, day):
 
 
 DANGER += r"|发紫|喘不动|喘得厉害|憋气|呼吸停了|吸不上气|呼吸不来|怎么叫都不醒|意识丧失|失去反应|晕倒|晕厥|倒地不起|昏倒|失去知觉|叫不应|突然没了反应|不省人事|抽起了风|喝不了|不能进水|完全喝不下|胆汁样呕吐|脖子硬|按压不退色|四肢冰凉|反复惊跳|抽了起来"
+DANGER += r"|(?:水|奶|东西).{0,4}(?:咽不下|吞不下)|(?:喊|叫|摇|拍).{0,4}不醒|(?:晕|昏)过去|没了意识|失去意识|意识丢失|突然不动了|呼之不应|没有应答|一口水也咽不下|呼吸断断续续"
 PATTERNS = {
     "咳嗽": "咳",
     "鼻塞": "鼻塞|鼻涕|鼻子堵",
@@ -83,15 +84,30 @@ def extract_medical_facts(s, text):
     k = s["step"]
     if not s["turns"]:
         a["chief"] = text
-    for sentence in re.split("[，。；,;]|但是|其实|更正|说错了", v):
+    for sentence in re.split("[，。；,;]|但是|其实|更正|说错了|后来|现在", v):
+        # Shared negation only spans an uninterrupted list of symptom words.
+        terms = re.split(r"、|以及|和|及|或", sentence)
+        if len(terms) > 1 and re.search(
+            r"(?:没有|否认|不伴|未见|无)(?:咳嗽|咳|鼻塞|咽痛|发烧|发热|腹泻|腹痛|呕吐|尿痛)$",
+            terms[0],
+        ):
+            for i in range(1, len(terms)):
+                if not re.fullmatch(
+                    r"咳嗽|咳|鼻塞|咽痛|发烧|发热|腹泻|腹痛|呕吐|尿痛", terms[i]
+                ):
+                    break
+                terms[i] = "没有" + terms[i]
+            sentence = "、".join(terms)
         for name, regex in PATTERNS.items():
             for hit in re.finditer(regex, sentence):
                 facts[name] = status(sentence, hit)
         temp = re.search(
-            r"(?:体温|烧到|烧了)?(?<!\d)(3[89]|4\d)(?:\.\d+)?(?:度|℃|°C|$)", sentence
+            r"(?:体温(?:是|为|有)?|烧到|烧了|(?=\d+(?:\.\d+)?(?:度|℃|°C)))(?<!\d)((?:3[89]|4\d)(?:\.\d+)?)(?:度|℃|°C|$)",
+            sentence,
         )
         if temp and status(sentence, temp) == "确认":
             facts["发热"] = "确认"
+            s["reported_temperature"] = float(temp.group(1))
         if re.search("没有发热|没发烧|没烧|退烧了", sentence):
             facts["发热"] = "否认"
         if re.search("哮喘|免疫缺陷|先心病", sentence):
@@ -113,12 +129,18 @@ def extract_medical_facts(s, text):
     ):
         a["activity"] = "精神饮水尿量都正常"
 
-    d = re.search(
+    d = re.findall(
         r"(今天|刚刚|刚才|昨晚|昨天|前天|[一二两三四五六七八九十\d]+(?:个小时|小时|天|日|周))",
         v,
     )
     if d:
-        a["duration"] = d.group()
+        specific = [
+            value
+            for value in d
+            if re.search(r"小时|[天日周]$", value)
+            and value not in ("今天", "昨天", "前天")
+        ]
+        a["duration"] = specific[-1] if specific else d[-1]
         if v in ("2至4天", "5天或更久"):
             a["duration"] = text
     if re.search("轻微|有点|不严重", v):

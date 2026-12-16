@@ -1,6 +1,6 @@
 # 适龄医学知识目录
 
-18 个来源，30 条项目自撰结构化事实摘要及 1 条 CDC 原文短引。年龄以整月计，区间含下限、不含上限。全部未专业审核。更新日期为 2026-12-16。
+18 个来源，30 条项目自撰结构化事实摘要及 1 条 CDC 原文短引。除 NEO 按日龄复核外，年龄以整月计，区间含下限、不含上限。全部未专业审核。更新日期为 2026-12-16。
 
 **Source: CDC. 引用不表示 CDC、ATSDR、HHS 或美国政府认可本产品。** [材料使用条件](https://www.cdc.gov/other/agencymaterials.html)。其他来源只保留书目信息和自主归纳的事实，不分发全文。
 
@@ -17,17 +17,17 @@
 [CG84 · NICE · Diarrhoea and vomiting](https://www.nice.org.uk/guidance/cg84/chapter/Recommendations) | 2009 | 英国 | 178 个段落或页
 [AAP · AAP · Fever: When to Call the Pediatrician](https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx) | 网页核对 2026-12-16 | 美国 | 27 个段落或页
 [DM · NICE NG18 · Diabetes in children and young people](https://www.nice.org.uk/guidance/ng18/chapter/recommendations) | 2015 / 2023 | 英国 | 748 个段落或页
-[YI · WHO · Serious bacterial infections in infants 0–59 days](https://iris.who.int/bitstream/handle/10665/379727/9789240102903-eng.pdf) | 2024 | 全球 | 未通过自动核对
+[YI · WHO · Serious bacterial infections in infants 0–59 days](https://www.who.int/publications/i/item/9789240102903/) | 2024 | 全球 | 6 个段落或页
 [UTI · NICE NG224 · Urinary tract infection in under 16s](https://www.nice.org.uk/guidance/ng224/chapter/Recommendations) | 2022 | 英国 | 175 个段落或页
 [SEP · NICE NG254 · Suspected sepsis in under 16s](https://www.nice.org.uk/guidance/ng254/chapter/Evaluating-risk-level) | 2025 | 英国 | 103 个段落或页
-[PED · Fleming 等 · 儿童心率和呼吸频率系统综述](https://pmc.ncbi.nlm.nih.gov/articles/PMC3789232/) | 2011 | 多地区 | 未通过自动核对
+[PED · Fleming 等 · 儿童心率和呼吸频率系统综述](https://pmc.ncbi.nlm.nih.gov/articles/PMC3789232/) | 2011 | 多地区 | 142 个段落或页
 [KIT · FDA K251749 · Flowflex Plus RSV + Flu A/B + COVID Home Test](https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251749.pdf) | K251749 / 2025 | 美国 | 未通过自动核对
 [FLU · CDC · Rapid Influenza Diagnostic Tests](https://www.cdc.gov/flu/hcp/testing-methods/clinician_guidance_ridt.html) | 网页核对 2026-12-16 | 美国 | 107 个段落或页
 [RSV · CDC · Diagnostic Testing for RSV](https://www.cdc.gov/rsv/hcp/clinical-overview/diagnostic-testing.html) | 网页核对 2026-12-16 | 美国 | 18 个段落或页
 [GAS · CDC · Group A Streptococcal Pharyngitis](https://www.cdc.gov/group-a-strep/hcp/clinical-guidance/strep-throat.html) | 网页核对 2026-12-16 | 美国 | 93 个段落或页
 [NMPA · 国家药监局网站 · 抗原自测常见问题](https://english.nmpa.gov.cn/2022-03/15/c_725712.htm) | 2022-03-15 | 中国大陆 | 24 个段落或页
 
-CN、AIR、KIT 未通过脚本 HTTP 检查，YI 和 PED 未取得足量可解析段落。有关来源另经公开检索或阅读核对，并保留审核限制。脚本对 CDC 的 RSV 页面定位到原句并记录段落指纹。解析数量是候选原始段落或页数，不能当作已索引或已审核条数。
+CN、AIR、KIT 未通过脚本 HTTP 检查。其余 15 项解析成功，YI 为 WHO 出版说明页。有关来源另经公开检索或阅读核对，并保留审核限制。脚本对 CDC 的 RSV 页面定位到原句并记录段落指纹。解析数量是候选原始段落或页数，不能当作已索引或已审核条数。
 
 ## 各条内容
 
@@ -35,7 +35,7 @@ CN、AIR、KIT 未通过脚本 HTTP 检查，YI 和 PED 未取得足量可解析
 ---|---|---|---
 CN | CN · 儿童就诊信号 | 0–<156 月 · 家庭观察 | 异常精神反应、抽搐、呼吸困难、拒奶、明显尿少、频繁呕吐或血便均需及时评估。不能用一次读数抵消危险表现。
 BABY | CN · 低龄发热 | 0–<3 月 · 家庭观察 | 未满三个月出现发热就应就诊，不宜先等待居家检测。
-NEO | YI · 0–59 天危重感染识别 | 0–<2 月 · 基层转诊 | 出生后最初两个月需特别核实吃奶、活动、惊厥、呼吸和体温。喂养困难或活动异常需迅速评估。
+NEO | YI · 0–59 天危重感染识别 | 0–59 日 · 基层转诊 | 仅适用于出生后0至59天，需特别核实吃奶、活动、惊厥、呼吸和体温。喂养困难或活动异常需迅速评估。
 AIR | AIR · 呼吸体征 | 0–<156 月 · 家庭观察 | 观察呼吸是否费力，注意鼻扇、发绀和胸壁吸气凹陷。这些情况应立即就医。
 RATE | AIR · 儿童呼吸次数 | 0–<60 月 · 家庭观察 | 呼吸次数需按月龄理解。安静时计数并说明是否哭闹，国内提示1到5岁每分钟达到40次需关注，NICE 发热指南超过12月龄用大于40。边界不作低风险判断。
 GI | GI · 临床表现与脱水 | 0–<156 月 · 儿科门诊 | 腹泻需结合便性状、次数、呕吐及脱水表现评估。仅凭腹泻无法确定病原。
@@ -69,4 +69,4 @@ RSV_TEXT | RSV · Diagnostic tests · Antigen tests | 0–<156 月 · 医院检�
 
 scripts/verify_sources.py 仅请求登记的网址，内存解析 PDF 页或 HTML 段落，移除导航脚本并清理空白，记录指纹。来源、许可、章节、年龄、场景和中文归纳经过人工选取，详见 backend/abstracts.txt。新增摘要需维护来源表和条目，重启时按内容哈希建立 SQLite FTS5 持久索引。
 
-查询时从症状、测量名称和接触史形成检索词。中文一至三字序列组成归一化稀疏向量，余弦相似度叠加 FTS5 排名和标签精确匹配。按月龄过滤，再补入所需规则编号对应的适龄摘要。没有命中时不补，停用证据或编号内容冲突时弃权。模型接收编号与实际正文映射，任务建议须命中适龄依据及当前允许项目。检索的相关性并不等于医学适用性。
+查询时从症状、测量名称和接触史形成检索词。中文一至三字序列组成归一化稀疏向量，余弦相似度叠加 FTS5 排名和标签精确匹配。管理页按月龄粗筛，NEO 在 0 至不足 3 月可检索。预检会话额外按 0–59 日精确过滤，再补入所需规则编号对应的适龄摘要。没有命中时不补，停用证据或编号内容冲突时弃权。模型接收编号与实际正文映射，任务建议须命中适龄依据及当前允许项目。检索的相关性并不等于医学适用性。

@@ -844,6 +844,7 @@ function App() {
                       新建
                     </button>
                     <button
+                      disabled={busy}
                       className="primary"
                       onClick={() =>
                         run(async () => {

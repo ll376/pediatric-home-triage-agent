@@ -18,6 +18,8 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:8766",
     channel: process.env.PW_CHANNEL || "msedge",
+    // Keep the test browser independent of the GPU used by the local model.
+    launchOptions: { args: ["--disable-gpu"] },
     screenshot: "off",
   },
 });

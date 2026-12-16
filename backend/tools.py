@@ -74,12 +74,20 @@ def search_medical_evidence(s, terms: list[str], required: list[str]) -> list[di
     hits = evidence.search(terms, s["months"])
     if not hits:
         return []
+
+    def applies(row):
+        return row["min_month"] <= s["months"] < row["max_exclusive"] and (
+            row["id"] != "NEO" or 0 <= s["days"] < 60
+        )
+
     matched = {}
     for key in required:
         row = evidence.BY_ID.get(key)
-        if row and row["min_month"] <= s["months"] < row["max_exclusive"]:
+        if row and applies(row):
             matched[key] = row
     for row in hits:
+        if not applies(row):
+            continue
         if row["id"] in matched and row["body"] != matched[row["id"]]["body"]:
             s["flags"].append("医学证据冲突")
             return []
