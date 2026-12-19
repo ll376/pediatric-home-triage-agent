@@ -30,4 +30,6 @@ playwright-report/
 *.csv
 .local/
 
+dist-v3/
+
 dist-v2/

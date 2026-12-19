@@ -29,6 +29,7 @@ import {
   Clock3,
   NotebookPen,
 } from "lucide-react";
+import { Episode, EpisodeList } from "./Episodes";
 import Sprout from "./Sprout";
 import "./style.css";
 import { Console, Task, Analysis } from "./Review";
@@ -131,7 +132,7 @@ function Readings({ items }: { items: Row[] }) {
               {source[x.source]} · {x.method} · {quality[x.quality]}
             </small>
           </span>
-          <small>{new Date(x.measured_at).toLocaleString()}</small>
+          <small>{new Date(x.measured_at).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai"})}</small>
         </div>
       ))}
     </>
@@ -163,6 +164,7 @@ function App() {
     [now, tick] = useState(Date.now()),
     [sound, voice] = useState(false),
     [trend, graph] = useState("temperature");
+  const [detail, setDetail] = useState<Row>({});
   const guest = !!who.token;
   const active = state.id && state.step !== "report";
   const readings: Row[] = archive.observations || [];
@@ -211,6 +213,7 @@ function App() {
   function reset() {
     set({});
     show({});
+    setDetail({});
     history({});
     file({});
     write({});
@@ -312,10 +315,20 @@ function App() {
     if ((latest.current[s.id] || 0) > s.revision) return;
     latest.current[s.id] = s.revision;
     set(s);
+    if (!guest && !s.report && !s.single) {
+      const episodes = await api("/episodes");
+      history((old: Row) => ({
+          ...old,
+          health_episodes: episodes,
+          observations: [...(old.observations || []).filter((x: Row) =>
+            !s.measurements.some((m: Row) => m.observation_id === x.observation_id)
+          ), ...s.measurements],
+        }));
+    }
     say("");
     check("valid");
     if (s.report) {
-      show(s.report);
+      show({ ...s.report, id: s.id });
       go("报告详情");
       await refresh();
     } else {
@@ -326,7 +339,7 @@ function App() {
               (x: Row) => x.type === v && x.quality === "valid",
             ),
         );
-        if (next) {
+        if (next && s.request) {
           changeType(next);
           mode("simulated");
           connect(s.request.device_id);
@@ -337,12 +350,93 @@ function App() {
     }
     if (sound && !guest) speak(s.prompt || s.report?.next || "等待检测");
   }
-  async function begin(single = false, panel = false) {
+  async function reload(data: Row) {
+    setDetail(data);
+    await refresh();
+  }
+  const openEvent = (id: string) =>
+    run(async () => {
+      if (!id) {
+        go("健康档案");
+        return;
+      }
+      await reload(await api("/episodes/" + id));
+      go("健康事件");
+    });
+  const resume = (id: string) =>
+    run(async () => {
+      await accept(await api("/encounters/" + id));
+    });
+  const baseline = (id: string) =>
+    run(async () => {
+      if (confirm("确认是健康期的独立测量，不属于发病或康复期？")) {
+        await api("/baseline/" + id, { confirm: true });
+        await refresh();
+      }
+    });
+  async function downloadOriginal(path: string, format: string) {
+    await run(async () => {
+      const r = await fetch("/api/v1" + path, { headers: auth(who) });
+      if (!r.ok) throw Error("不能读取该报告");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(await r.blob());
+      a.download = "合成报告." + format.toLowerCase();
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  }
+  function remove(path: string) {
+    run(async () => {
+      if (!confirm("永久删除本事件的就诊、原始文件、检测与随访记录？")) return;
+      await api(path, { confirm: true }, "DELETE");
+      set({});
+      setDetail({});
+      show({});
+      await refresh();
+      go("首页");
+    });
+  }
+  async function switchEntry(device: boolean, id = state.id) {
+    if (device) {
+      choose("temperature");
+      value("36.6");
+      connect("sim-01");
+      mode("simulated");
+    }
+    await accept(
+      await api("/encounters/" + id + "/entry", {
+        mode: device ? "device" : "description",
+      }),
+    );
+  }
+  async function begin(
+    single = false,
+    panel = false,
+    device = false,
+    fresh = false,
+  ) {
     if (!who.id) {
       profile("新建档案");
       return;
     }
-    if (active) {
+    if (!single && !fresh) {
+      const prior =
+        active && !state.single
+          ? state.id
+          : (archive.health_episodes || [])
+              .slice()
+              .reverse()
+              .find((x: Row) => ["ASSESSING", "TESTING"].includes(x.status))
+              ?.id;
+      if (prior) {
+        const saved = await api("/encounters/" + prior);
+        if (device && !saved.free_measure && !saved.pair_pending)
+          return switchEntry(true, prior);
+        if (!device && saved.free_measure) return switchEntry(false, prior);
+        return accept(saved);
+      }
+    }
+    if (active && !fresh && single) {
       go(state.step === "measure" && panel ? "模拟面板" : "预检中");
       return;
     }
@@ -350,7 +444,14 @@ function App() {
     choose("temperature");
     value(String(defaults.temperature));
     connect("sim-01");
-    await accept(await api("/encounters", { single }), panel);
+    if (device) value("36.6");
+    await accept(
+      await api("/encounters", {
+        single,
+        entry: device ? "device" : "description",
+      }),
+      panel,
+    );
   }
   const send = (text: string) =>
     run(async () =>
@@ -373,21 +474,33 @@ function App() {
     20 + (i * 480) / Math.max(chart.length - 1, 1),
     95 - ((x.value - lo) * 66) / (hi - lo || 1),
   ]);
+  const selectable = state.single || state.free_measure;
   const meter = (
     <section className="box">
       <div className="between">
         <h2>
-          <Activity /> {state.single ? "记录一次检测" : "检测计划"}
+          <Activity /> {selectable ? "选择检测项目" : "检测计划"}
         </h2>
         <span className="tag">
           {src === "simulated" ? "模拟数据" : "手动记录"}
         </span>
       </div>
-      <Task state={state} names={names} />
+      {!state.free_measure && <Task state={state} names={names} />}
       {state.retry && (
         <p className="alert">上次信号无效或未知，仅可再测一次。</p>
       )}
       <Readings items={state.measurements || []} />
+      {(selectable || state.pair_pending) &&
+        src === "simulated" &&
+        (type === "systolic" || state.request?.test_id === "diastolic") && (
+          <p>
+            专业场景模拟 ·{" "}
+            {type === "systolic"
+              ? "提交收缩压后，将接续舒张压记录。"
+              : "请提交同一模拟设备的舒张压。"}
+            不能据此判断血压正常。
+          </p>
+        )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -413,6 +526,12 @@ function App() {
                 method: src === "manual" ? "手动转录" : "软件模拟",
                 metadata: units[type]
                   ? {
+                      ...((selectable || state.pair_pending) &&
+                      src === "simulated" &&
+                      ["systolic", "diastolic"].includes(type) &&
+                      (type === "systolic" || state.request)
+                        ? { pair: "yes" }
+                        : {}),
                       connection:
                         device === "offline" && src !== "manual"
                           ? "offline"
@@ -429,7 +548,7 @@ function App() {
           <label>
             检测项目
             <select
-              disabled={!state.single}
+              disabled={!selectable || !!state.request}
               value={type}
               onChange={(e) => changeType(e.target.value)}
             >
@@ -443,7 +562,7 @@ function App() {
           <label>
             来源
             <select
-              disabled={!state.single && !units[type]}
+              disabled={!!state.request && (state.single || state.pair_pending)}
               value={src}
               onChange={(e) => {
                 mode(e.target.value);
@@ -452,7 +571,7 @@ function App() {
                 );
               }}
             >
-              {(units[type] || !state.single) && (
+              {(units[type] || !selectable) && (
                 <option value="simulated">模拟设备</option>
               )}
               <option value="manual">手动录入</option>
@@ -523,7 +642,7 @@ function App() {
                 <input
                   key={type + k}
                   name={k}
-                  readOnly={!state.single}
+                  readOnly={!!state.request && src !== "manual"}
                   defaultValue={state.request?.metadata?.[k] || ""}
                   required
                 />
@@ -539,12 +658,13 @@ function App() {
           <button className="primary" disabled={busy}>
             {src === "simulated" ? "提交模拟数据" : "确认录入"}
           </button>
-          {!state.single && (
+          {!selectable && !state.pair_pending && (
             <button type="button" disabled={busy} onClick={() => send("跳过")}>
               暂缺此项，继续评估
             </button>
           )}
           <button
+            hidden={!state.single && !state.answers?.danger}
             disabled={busy}
             type="button"
             onClick={() =>
@@ -790,6 +910,23 @@ function App() {
               有一项预检进行中，继续 <ArrowRight />
             </button>
           )}
+          {page === "健康事件" && detail.episode && !guest && (
+            <Episode
+              key={detail.episode.id}
+              {...{
+                data: detail,
+                api,
+                run,
+                reload,
+                save,
+                busy,
+                resume,
+                remove,
+                download: downloadOriginal,
+                back: () => go("首页"),
+              }}
+            />
+          )}
           {page === "首页" && (
             <>
               <section className="hero">
@@ -818,20 +955,57 @@ function App() {
                       onClick={() => run(() => begin())}
                     >
                       <Stethoscope />
-                      {active ? "继续预检" : "开始预检"}
+                      我先描述情况
                       <ArrowRight />
                     </button>
                     <button
                       disabled={busy}
-                      onClick={() => run(() => begin(true))}
+                      onClick={() => run(() => begin(false, false, true))}
                     >
                       <Activity />
-                      单项检测
+                      我先做检测
                     </button>
                   </div>
                 </div>
                 <Sprout />
               </section>
+              {who.id && (
+                <div className="between entryExtras">
+                  <small>
+                    {guest
+                      ? "访客临时观察 · 退出清除"
+                      : "每次生病独立记录，两个入口共用同一健康事件"}
+                  </small>
+                  <div className="buttons">
+                    {!guest && (
+                      <button
+                        className="link"
+                        disabled={busy}
+                        onClick={() =>
+                          run(() => begin(false, false, false, true))
+                        }
+                      >
+                        新建健康事件
+                      </button>
+                    )}
+                    <button
+                      className="link"
+                      disabled={busy || !!active}
+                      onClick={() => run(() => begin(true))}
+                    >
+                      单项检测
+                    </button>
+                  </div>
+                </div>
+              )}
+              {who.id && !guest && (
+                <EpisodeList
+                  compact
+                  archive={archive}
+                  open={openEvent}
+                  baseline={baseline}
+                />
+              )}
               {!who.id && (
                 <section className="box between">
                   <div>
@@ -939,6 +1113,46 @@ function App() {
           {page === "预检中" && (
             <>
               {danger}
+              {!state.single && (
+                <div className="box phase">
+                  <div className="between">
+                    <b>
+                      本次健康事件 ·{" "}
+                      {state.free_measure
+                        ? "自主检测"
+                        : state.step === "measure"
+                          ? "等待检测"
+                          : "主动问询"}
+                    </b>
+                    {!state.pair_pending && (
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          run(() => switchEntry(!state.free_measure))
+                        }
+                      >
+                        {state.free_measure ? "切换到描述" : "切换到检测"}
+                      </button>
+                    )}
+                  </div>
+                  {state.action_card && !state.free_measure && (
+                    <small>
+                      {state.action_card.actor} · {state.action_card.reason}　
+                      {state.action_card.benefit}
+                    </small>
+                  )}
+                  {state.free_measure && (
+                    <p>
+                      任选一项即可。结果将交给小芽复核并接续问询。抗原仅限录入已有的合成结果。
+                    </p>
+                  )}
+                  {state.measurements.length > 0 &&
+                    state.step !== "measure" && (
+                      <Readings items={state.measurements} />
+                    )}
+                </div>
+              )}
+              {danger}
               <section className="box">
                 <div className="between">
                   <h2>
@@ -948,7 +1162,9 @@ function App() {
                     {state.step === "measure"
                       ? "等待检测"
                       : state.turns.length
-                        ? "问询 " + Math.min(state.turns.length, 5) + " / 5"
+                        ? "问询 " +
+                          Math.min((state.questions ?? 0) + 1, 5) +
+                          " / 5"
                         : "描述不适"}
                   </small>
                 </div>
@@ -957,6 +1173,12 @@ function App() {
                     <p>{r.question}</p>
                     <span>{r.answer}</span>
                   </div>
+                ))}
+                {state.notice && <p className="alert">{state.notice}</p>}
+                {Object.values(state.reported || {}).map((v: any) => (
+                  <p key={v.type} className="tag">
+                    家长报告 · {names[v.type]} {v.value} {v.unit}（未核实）
+                  </p>
                 ))}
                 {state.prompt && (
                   <>
@@ -983,6 +1205,15 @@ function App() {
                   <small>
                     已记录　{state.确认.join("、")}　{state.answers.duration}
                   </small>
+                )}
+                {state.model.accepted?.ask === state.step && (
+                  <small>
+                    本轮问询由模型从待补信息中选择，已核对依据{" "}
+                    {state.model.proposal?.cite}
+                  </small>
+                )}
+                {!!state.否认?.length && (
+                  <small>明确否认　{state.否认.join("、")}</small>
                 )}
                 {state.suspected.length > 0 && (
                   <small>
@@ -1060,6 +1291,11 @@ function App() {
               </section>
             ) : (
               <>
+                <EpisodeList
+                  archive={archive}
+                  open={openEvent}
+                  baseline={baseline}
+                />
                 <section className="box">
                   <div className="between">
                     <h2>
@@ -1189,6 +1425,24 @@ function App() {
                   {report.department} · {report.age} · {report.date}
                 </p>
               </section>
+              {!guest &&
+                archive.health_episodes?.some(
+                  (e: Row) => e.id === report.id,
+                ) && (
+                  <div className="box between phase">
+                    <div>
+                      <b>继续这次健康事件</b>
+                      <small>就医摘要 · 医院报告 · 康复追踪 · 归档</small>
+                    </div>
+                    <button
+                      className="primary"
+                      disabled={busy}
+                      onClick={() => openEvent(report.id)}
+                    >
+                      查看健康事件 <ArrowRight />
+                    </button>
+                  </div>
+                )}
               <section className="box">
                 <h2>症状与测量</h2>
                 <p>{report.direction}</p>

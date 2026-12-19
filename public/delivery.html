@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小芽 XIAOYA · V3 体验与验收</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f9f5;color:#24463c;font:16px/1.75 system-ui,"Microsoft Yahei",sans-serif;margin:0}main{width:min(960px,92%);margin:4vh auto}header,section{border-radius:22px;padding:clamp(18px,3vw,34px);border:1px solid #dce9e0;background:white}header{background:linear-gradient(115deg,#e0f2e9,#f1f6dc)}h1{font-size:clamp(28px,5vw,44px);line-height:1.28;letter-spacing:-1px;margin:14px 0}h2{font-size:20px;margin:0}p{margin:8px 0 14px}small{font-size:14px;color:#48655a}a,button{color:#19604e;text-underline-offset:4px}nav{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 8px}nav a,button{font:inherit;font-weight:600;border:1px solid #b9d8cb;padding:9px 16px;border-radius:13px;text-decoration:none;background:white;cursor:pointer}nav a:first-child{background:#236d56;color:white;border-color:transparent}a:hover,button:hover{filter:brightness(.9)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}ol{padding-left:1.4em;margin-bottom:8px}li{margin:7px 0}b{color:#146751}footer{padding:12px 4px;font-size:14px;overflow-wrap:anywhere}section button{font-size:14px} @media(max-width:740px){.grid{grid-template-columns:1fr}nav a{font-size:15px}}
+</style>
+<main>
+<header>
+<b>小芽　XIAOYA　 /　V3 研究预览</b>
+<h1>从第一次测量到康复归档</h1>
+<p>在这台电脑上，选择「芽芽」，打开历史事件里已归档的「咳嗽」。展开医院报告和行动记录，可以看到每次数据回传之后，系统做了什么。</p>
+<nav><a href="/">打开小芽　→</a><a href="/cases.html">查看 60 组回放</a><a href="/docs">后端 API</a></nav>
+<small>仅供合成病例演示，未经临床验证。请勿输入真实儿童信息。重启时双击项目里的 Start.cmd 并保留窗口。</small>
+</header>
+<div class="grid">
+<section><h2>自己走一遍</h2>
+<ol><li>使用合成档案，选「我先做检测」，提交模拟体温 <b>36.6 ℃</b>。</li>
+<li>输入「昨天开始咳嗽，呼吸正常，同班接触甲流」。危险信号选「均无，能喝下」。按卡片模拟测量，甲流选阳性。</li>
+<li>在预检报告中进入健康事件，模拟已经就医。上传下方样本，核对识别结果，填入合成医嘱和当前情况。</li>
+<li>记录好转、精神和饮水情况。由家长确认恢复，再归档。也可从「我先描述情况」开始。</li></ol>
+<button id="sample">下载合成医院报告 PNG</button>
+</section>
+<section><h2>这次实际验证了什么</h2>
+<p>双入口共用一条事件时间线。覆盖五类模拟生命体征、四种抗原、主动追问、就医摘要、医院原件与核实、康复任务、比较与导出。</p>
+<p><b>60 组 · 256 次决策</b><br>52 组调用本机 HuatuoGPT-3-8B。236 次有效响应，251,839 tokens，中位耗时 5.58 秒。其余 20 次决策未调用模型。</p>
+<p>真实模型网页实测完成归档并重开。合成 PNG 识别到 4 行，人工纠正后写入。后端通过 <span id="tests">244</span> 项，11 个浏览器场景连续通过两轮。</p>
+<small>BGE 中文向量与 SQLite FTS5 本地检索。未启用付费云 API，新增调用费 ¥0。</small></section>
+</div>
+<section><h2>仍需改进</h2><p>60 组中有 30 组无法安全分级。30 组里，21 组用尽适用问询与检测后依据仍不足，8 组超出当前能力，1 组到达问询上限。系统不据此判断低风险。</p>
+<small>设备及试剂均为研究模拟，未接入真实设备或本地实时流行数据。OCR 会错读，扫描版 PDF 可改传照片。仅本机访问，不能跨电脑打开。未开展临床有效性评估。</small></section>
+<footer><a href="https://github.com/ll376/pediatric-home-triage-agent/tree/feature/xiaoya-v3-health-lifecycle">GitHub 开发分支</a>　·　<a href="https://github.com/ll376/pediatric-home-triage-agent/commits/feature/xiaoya-v3-health-lifecycle">提交记录</a>　·　<a href="https://github.com/ll376/pediatric-home-triage-agent/tree/v3.0.0-preview.1">预览标签</a>　·　<a href="https://github.com/ll376/pediatric-home-triage-agent/blob/v3.0.0-preview.1/docs/V3_TESTS.md">测试与安全说明</a></footer>
+</main>
+<script>
+document.getElementById("sample").onclick=()=>{
+ const canvas=document.createElement("canvas");canvas.width=1180;canvas.height=680;
+ const c=canvas.getContext("2d");c.fillStyle="white";c.fillRect(0,0,1180,680);
+ c.fillStyle="black";c.font="46px Microsoft YaHei";
+ ["小芽合成医院","检查日期 "+new Date(Date.now()+28800000).toISOString().slice(0,10),"体温 36.6 ℃","心率 98 bpm","血氧 98 %","CRP 3.4 mg/L 参考范围 0-8"].forEach((v,i)=>c.fillText(v,80,75+100*i));
+ const a=document.createElement("a");a.download="小芽合成样本.png";a.href=canvas.toDataURL();a.click()
+}
+</script></html>

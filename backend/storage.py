@@ -21,7 +21,7 @@ from .safety import UNITS
 
 Path(".runtime").mkdir(exist_ok=True)
 engine = create_engine(
-    "sqlite:///" + os.getenv("TRIAGE_DB", ".runtime/xiaoya-v2.db"),
+    "sqlite:///" + os.getenv("TRIAGE_DB", ".runtime/xiaoya-v3.db"),
     connect_args={"check_same_thread": False},
 )
 
@@ -41,7 +41,29 @@ kinds = [
     "reminders",
     "attachments",
 ]
-owned = kinds + ["encounters", "observations", "reports"]
+event_tables = [
+    "health_episodes",
+    "symptom_records",
+    "vital_measurements",
+    "ivd_records",
+    "consultation_records",
+    "medical_evidence",
+    "hospital_reports",
+    "clinical_records",
+    "recovery_records",
+    "followup_tasks",
+    "episode_summaries",
+    "audit_logs",
+]
+owned = kinds + [
+    "encounters",
+    "observations",
+    "reports",
+    "health_profiles",
+    "health_baselines",
+    *event_tables,
+    "original_files",
+]
 tables = {}
 for name in ["children", "devices", "evidence_sources"] + owned:
     cols = [
@@ -134,3 +156,23 @@ with engine.begin() as c:
         put(c, "evidence_sources", d["id"], d)
     for d in devices:
         put(c, "devices", d["id"], d)
+
+
+def upgrade():
+    # Legacy encounters stay readable as reports. No inferred episodes or healthy baselines.
+    meta.create_all(engine)
+    with engine.begin() as c:
+        for person in rows(c, "children"):
+            cid = person["id"]
+            if not rows(c, "health_profiles", cid, cid):
+                put(
+                    c,
+                    "health_profiles",
+                    cid,
+                    dict(child_id=cid, archives=[], profile=person),
+                    cid,
+                )
+        c.exec_driver_sql("PRAGMA user_version=3")
+
+
+upgrade()

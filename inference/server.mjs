@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
+if (process.send) process.once("disconnect", () => process.exit(0));
 const id = process.argv[2] || "huatuo3",
   port = Number(process.argv[3] || 18087);
 const hashes = {
@@ -38,6 +39,7 @@ const seq = ctx.getSequence(),
   llm = new LlamaCompletion({ contextSequence: seq });
 const info = {
   ready: true,
+  actionSchema: 2,
   id,
   gpu: engine.gpu || "CPU",
   layers: model.gpuLayers,
@@ -56,6 +58,7 @@ const choices = {
     "呕吐",
     "尿痛",
     "喘息",
+    "呼吸增快",
   ],
   history: ["待核实", "呼吸病史", "免疫相关", "无相关"],
   ask: ["danger", "breath", "duration", "hydration", "activity", "none"],
@@ -85,6 +88,7 @@ createServer(async (req, res) => {
   if (req.method !== "POST" || req.url !== "/v1/chat/completions" || busy)
     return res.writeHead(503).end();
   busy = true;
+  process.send?.("started");
   try {
     let raw = "";
     req.setEncoding("utf8");
@@ -92,7 +96,7 @@ createServer(async (req, res) => {
       raw += b;
       if (raw.length > 16000) throw Error();
     }
-    const { messages, citations } = JSON.parse(raw);
+    const { messages, citations, actions } = JSON.parse(raw);
     if (
       !Array.isArray(citations) ||
       citations.length > 24 ||
@@ -107,6 +111,24 @@ createServer(async (req, res) => {
           : { enum: list },
       ]),
     );
+    if (actions !== undefined) {
+      if (
+        !Array.isArray(actions) ||
+        actions.length > 26 ||
+        !actions.every(
+          (x) =>
+            typeof x === "string" &&
+            /^(ask|test):[a-z0-9_甲乙流新冠A-Z]{1,24}@[a-zA-Z0-9_]{1,22}$/.test(
+              x,
+            ) &&
+            citations.includes(x.split("@")[1]),
+        )
+      )
+        throw Error("Invalid action menu");
+      delete props.ask;
+      delete props.test;
+      props.action = { enum: [...actions, "none"] };
+    }
     props.cite = { enum: [...citations, "none"] };
     const grammar = await engine.createGrammarForJsonSchema({
       type: "object",
@@ -154,5 +176,6 @@ createServer(async (req, res) => {
     res.writeHead(422).end();
   } finally {
     busy = false;
+    process.send?.("finished");
   }
 }).listen(port, "127.0.0.1", () => console.log(JSON.stringify(info)));

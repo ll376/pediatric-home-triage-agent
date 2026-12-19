@@ -234,7 +234,7 @@ export function Console({ api, run, busy }: Row) {
           {kb.documents} 个来源 · {kb.chunks - kb.full_text} 条自撰结构化摘要 ·
           原文短引 {kb.full_text} 条
         </p>
-        <small>FTS5 与中文字符向量联合检索 · 均未专业审核</small>
+        <small>FTS5 · {kb.embedding} · 中文字符向量 · 均未专业审核</small>
         <p>{kb.coverage?.join(" · ")}</p>
         <div className="fields">
           <label>
@@ -312,7 +312,7 @@ export function Task({ state, names }: Row) {
       <small>
         优先级 {x.priority}　·　{state.retry ? "需重测" : x.status}　·　
         {state.model.accepted?.test === x.test_id
-          ? "模型建议已核验"
+          ? (state.model.accepted.mode || "模型建议") + " · 已核验"
           : "规则校验"}
       </small>
       <h3>{x.name}</h3>
@@ -359,6 +359,14 @@ export function Analysis({ report, names }: Row) {
       {report.reported_temperature != null && (
         <p>自述体温　{report.reported_temperature} °C（未经设备确认）</p>
       )}
+      {Object.values(report.reported || {})
+        .filter((v: any) => v.type !== "temperature")
+        .map((v: any) => (
+          <p key={v.type}>
+            家长报告 · {names[v.type]} {v.value} {v.unit}（未核实）
+          </p>
+        ))}
+      {report.end_reason && <small>结束原因 · {report.end_reason}</small>}
       {!!report.cancelled?.length && (
         <p>
           已停止后续检测　

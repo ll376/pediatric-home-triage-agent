@@ -24,6 +24,7 @@ try:
         text = "\n".join(p.extract_text() for p in pdf.pages)
         result = {
             "format": "PDF",
+            "text": text[:10000],
             "values": re.findall(
                 r"(?:体温|TEMP|SpO2|心率|HR)\s*[:：]?\s*\d{1,3}(?:\.\d)?", text, re.I
             )[:12],
@@ -32,6 +33,9 @@ try:
         Image.MAX_IMAGE_PIXELS = 8000000
         img = Image.open(io.BytesIO(raw), formats=["JPEG", "PNG"])
         img.verify()
+        if not img.size[0] or not img.size[1]:
+            raise ValueError()
+        Image.open(io.BytesIO(raw), formats=["JPEG", "PNG"]).load()
         result = {"format": img.format, "size": img.size, "values": []}
     print(json.dumps(result))
 except Exception:

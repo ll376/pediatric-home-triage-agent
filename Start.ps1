@@ -1,5 +1,9 @@
 param([switch]$NoBrowser,[switch]$RulesOnly,[switch]$Rebuild,[ValidateSet("huatuo3","huatuo-o1")][string]$ModelName="huatuo3")
 $ErrorActionPreference="Stop"
+if ($PSVersionTable.PSEdition -eq "Desktop") {
+ # A Windows PowerShell child can inherit the PowerShell 7 module directory.
+ $env:PSModulePath="$PSHOME\Modules;$env:PSModulePath"
+}
 Set-Location -LiteralPath $PSScriptRoot
 $env:PYTHONUTF8="1"
 $env:PYTHONDONTWRITEBYTECODE="1"
@@ -7,7 +11,7 @@ function Check-Exit { if ($LASTEXITCODE -ne 0) {throw "Command failed ($LASTEXIT
 function Test-Endpoint([string]$Url) {
  try { return (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 -Uri $Url).StatusCode -eq 200 } catch { return $false }
 }
-$url="http://127.0.0.1:8767"
+$url="http://127.0.0.1:8773"
 if(Test-Endpoint "$url/api/v1/status"){
  Write-Host "Already running at $url"
  if(!$NoBrowser){Start-Process $url}
@@ -22,10 +26,30 @@ $node=(Get-Command node.exe -ErrorAction SilentlyContinue).Source
 if(!$node -and $runtime){$node=Join-Path $runtime.FullName 'node\bin\node.exe'}
 if(!$node -or !(Test-Path $node)){throw "Install Node.js 24 x64 first."}
 $env:PATH="$(Split-Path $node);$env:PATH"
-if(!(Test-Path .venv\Scripts\python.exe)){
- if(Get-Command py.exe -ErrorAction SilentlyContinue){py.exe -3.12 -m venv .venv}
- elseif($runtime){& (Join-Path $runtime.FullName "python\python.exe") -m venv .venv}
- else {python.exe -m venv .venv}
+$venvReady=$false
+if(Test-Path .venv\Scripts\python.exe){
+ try {
+  & .venv\Scripts\python.exe -c "import sys; sys.exit(sys.version_info[:2] != (3,12))" 2>$null
+  $venvReady=($LASTEXITCODE -eq 0)
+ } catch { $venvReady=$false }
+}
+if(!$venvReady){
+ # A desktop runtime update can remove the base interpreter recorded in pyvenv.cfg.
+ # Rebind the local environment in place. Never clear site-packages or user data.
+ $candidates=@()
+ if($runtime){$candidates+=Join-Path $runtime.FullName 'python\python.exe'}
+ $candidates+=Join-Path (Get-Item $node).Directory.Parent.Parent.FullName 'python\python.exe'
+ $systemPython=(Get-Command python.exe -ErrorAction SilentlyContinue).Source
+ if($systemPython -and $systemPython -notlike '*\Microsoft\WindowsApps\python.exe'){$candidates+=$systemPython}
+ $basePython=$null
+ foreach($candidate in $candidates){
+  if(!(Test-Path -LiteralPath $candidate)){continue}
+  & $candidate -c "import sys; sys.exit(sys.version_info[:2] != (3,12))"
+  if($LASTEXITCODE -eq 0){$basePython=$candidate;break}
+ }
+ if($basePython){& $basePython -m venv .venv}
+ elseif(Get-Command py.exe -ErrorAction SilentlyContinue){py.exe -3.12 -m venv .venv}
+ else {throw "Install Python 3.12 x64 first."}
  Check-Exit
 }
 $py=(Resolve-Path .venv\Scripts\python.exe).Path
@@ -44,16 +68,19 @@ function Invoke-ProjectNpm {
  Check-Exit
 }
 $stamp=(Get-FileHash requirements.txt,package-lock.json).Hash -join "-"
-if($Rebuild -or !(Test-Path .runtime\installed) -or (Get-Content .runtime\installed -Raw).Trim() -ne $stamp){
+if(!$venvReady -or $Rebuild -or !(Test-Path .runtime\installed) -or (Get-Content .runtime\installed -Raw).Trim() -ne $stamp){
  & $py -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt --index-url https://pypi.tuna.tsinghua.edu.cn/simple --retries 2
  if($LASTEXITCODE -ne 0){& $py -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt; Check-Exit}
  Invoke-ProjectNpm ci --cache=.tools/cache --prefer-offline --no-fund --no-audit
  Invoke-ProjectNpm run build
  Set-Content .runtime\installed $stamp -Encoding ASCII
 }
-$inputs=Get-ChildItem web -File -Recurse
+$inputs=Get-ChildItem web,public -File -Recurse
 $inputs+=Get-Item index.html,vite.config.ts
-if(!(Test-Path dist-v2\index.html) -or ($inputs | Where-Object LastWriteTime -gt (Get-Item dist-v2\index.html).LastWriteTime)){Invoke-ProjectNpm run build}
+if(!(Test-Path dist-v3\index.html) -or ($inputs | Where-Object LastWriteTime -gt (Get-Item dist-v3\index.html).LastWriteTime)){Invoke-ProjectNpm run build}
+if(!(Test-Path models/bge/encoder.onnx) -or !(Test-Path models/bge/vocab.txt)){& $py -m backend.semantic}
+& $py -m scripts.migrate_v3
+Check-Exit
 $stamp=(Get-FileHash inference/package-lock.json).Hash
 $model=$null
 if($RulesOnly){$env:MODEL_URL="http://127.0.0.1:1/v1"}
@@ -66,7 +93,7 @@ elseif(!$env:MODEL_URL -and !(Test-Endpoint "http://127.0.0.1:18087/health")){
   }
   & $py medical_weights.py $ModelName
   Check-Exit
-  $model=Start-Process -FilePath $node -ArgumentList "inference/server.mjs $ModelName 18087" -WorkingDirectory $PSScriptRoot -PassThru -WindowStyle Hidden
+  $model=Start-Process -FilePath $node -ArgumentList "inference/watch.mjs $ModelName 18087" -WorkingDirectory $PSScriptRoot -PassThru -WindowStyle Hidden
   for($i=0;$i -lt 120;$i++){if($model.HasExited -or (Test-Endpoint "http://127.0.0.1:18087/health")){break};Start-Sleep -Milliseconds 500}
   if(!(Test-Endpoint "http://127.0.0.1:18087/health")){throw "Model not ready"}
  } catch { Write-Warning "Local model unavailable. Rules only. $_" }

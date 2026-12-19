@@ -21,7 +21,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import storage as db, provider, planner, tools, evidence as kb
-from . import triage as t
+from . import triage as t, episodes as life
 from .adapter import bridges
 
 
@@ -48,7 +48,7 @@ async def lifespan(app):
 app = FastAPI(
     lifespan=lifespan,
     title="小芽 · 合成病例研究 API",
-    version="2.0.0-dev",
+    version="3.0.0-dev",
     description="仅用于合成病例。请求受保护资源时传入 X-Child-ID，访客另传 X-Guest-Token。",
 )
 app.add_middleware(
@@ -76,7 +76,14 @@ def require(ok, msg="未找到记录", status=404):
 @app.middleware("http")
 async def local(request: Request, call_next):
     origin = request.headers.get("origin")
-    if (
+    # A link from a course handout may open a static page. Keep API requests same-origin.
+    landing = (
+        request.method == "GET"
+        and request.url.path in {"/", "/delivery.html", "/cases.html", "/docs"}
+        and request.headers.get("sec-fetch-mode") == "navigate"
+        and request.headers.get("sec-fetch-dest") == "document"
+    )
+    if not landing and (
         origin
         and origin != f"{request.url.scheme}://{request.headers.get('host')}"
         or request.headers.get("sec-fetch-site") == "cross-site"
@@ -125,6 +132,7 @@ class Entry(Body):
 
 
 class Start(Body):
+    entry: Literal["description", "device"] = "description"
     single: bool = False
     unavailable: list[str] = Field(default_factory=list, max_length=10)
 
@@ -240,6 +248,7 @@ def create(body: Child):
     data = dict(id=uid(), **body.model_dump(mode="json"))
     with lock, db.engine.begin() as c:
         db.put(c, "children", data["id"], data)
+        life.profile(c, data)
     return data
 
 
@@ -251,6 +260,7 @@ def edit(cid: str, body: Child, auth=Auth):
     with lock, db.engine.begin() as c:
         child(c, cid)
         db.put(c, "children", cid, data)
+        life.profile(c, data)
     return data
 
 
@@ -268,7 +278,11 @@ def export(cid: str, auth=Auth):
     with db.engine.connect() as c:
         return {
             "child": child(c, cid),
-            **{name: db.rows(c, name, cid) for name in db.owned},
+            **{
+                name: db.rows(c, name, cid)
+                for name in db.owned
+                if name != "original_files"
+            },
         }
 
 
@@ -319,13 +333,22 @@ def exit_guest(auth=Auth):
 
 
 def view(s):
-    return {**s, **t.question(s)}
+    prompt = t.question(s)
+    return {**s, **prompt}
 
 
 @app.post(api + "/encounters")
 def begin(body: Start, auth=Auth):
     cid = auth[0]
     eid = uid()
+
+    def init(s):
+        s.update(
+            entry=body.entry, free_measure=body.entry == "device" and not body.single
+        )
+        if s["free_measure"]:
+            s["step"] = "measure"
+
     with lock:
         g = guest(auth)
         if g:
@@ -338,6 +361,7 @@ def begin(body: Start, auth=Auth):
                 {},
                 unavailable=body.unavailable,
             )
+            init(s)
         else:
             with db.engine.begin() as c:
                 profile = child(c, cid)
@@ -354,9 +378,15 @@ def begin(body: Start, auth=Auth):
                     body.single,
                     history,
                     profile,
-                    db.rows(c, "observations", cid),
+                    [
+                        r
+                        for r in db.rows(c, "observations", cid)
+                        if r.get("healthy_confirmed")
+                    ],
                     body.unavailable,
                 )
+                init(s)
+                life.create(c, s)
                 db.put(c, "encounters", eid, s, cid)
         return view(s)
 
@@ -404,6 +434,7 @@ def change(auth, eid, action=None, obs=None):
                             s["measurements"][-1],
                             cid,
                         )
+                    life.sync(c, s)
                     db.put(c, "encounters", eid, s, cid)
                     if s["report"]:
                         db.put(
@@ -431,6 +462,9 @@ def knowledge(q: str = "呼吸", months: int = 36):
         full_text=sum(x["kind"] == "原文短引" for x in kb.ROWS),
         ready=bool(kb.search(["危险"], months)),
         hits=hits,
+        embedding="BGE-small-zh-v1.5 · ONNX"
+        if any(r.get("semantic") for r in hits)
+        else "字符向量回退",
         tests=planner.REGISTRY,
         tools=tools.SCHEMAS,
         coverage=sorted(set(x["scene"] for x in kb.ROWS)),
@@ -438,22 +472,28 @@ def knowledge(q: str = "呼吸", months: int = 36):
 
 
 def enhance(auth, result, key):
-    if (
+    skip = (
         auth[0].startswith("guest-")
         or result["risk"] == t.RED
         or not result["refs"]
         or result["signals"]
         or result["single"]
+        or result.get("pair_pending")
+        or result.get("free_measure")
         or result["risk"] == t.VISIT
         or result["answers"].get("danger") == "不确定"
         or "含非医学指令，需人工核实" in result["flags"]
-    ):
-        return result
-    outcome = provider.propose(result, key)
+        or result.get("end_reason") == "用户拒绝继续"
+    )
+    outcome = None if skip else provider.propose(result, key)
 
     def apply(s):
         if s["revision"] == result["revision"] and s["risk"] == result["risk"]:
-            t.apply_model(s, outcome)
+            if outcome is not None:
+                t.apply_model(s, outcome)
+            elif s.get("defer_action"):
+                t.commit_action(s)
+            t.log_decision(s)
 
     return change(auth, result["id"], apply)
 
@@ -465,6 +505,9 @@ def send(eid: str, body: Msg, auth=Auth, key=Depends(provider.session)):
     def receive(s):
         nonlocal changed
         revision = s["revision"]
+        s["free_measure"] = False
+        if not s["risk"]:
+            s["defer_action"] = True
         t.message(s, body.text, auth[0].startswith("guest-"))
         changed = s["revision"] != revision
 
@@ -475,9 +518,15 @@ def send(eid: str, body: Msg, auth=Auth, key=Depends(provider.session)):
 @app.post(api + "/encounters/{eid}/finish")
 def finish(eid: str, auth=Auth):
     def stop(s):
-        require(s["step"] == "measure", "尚未完成安全筛查", 409)
+        require(
+            s["step"] == "measure" and (s["single"] or "danger" in s["answers"]),
+            "尚未完成安全筛查",
+            409,
+        )
         s["revision"] += 1
+        s["end_reason"] = "用户选择提前结束"
         t.finish(s)
+        t.log_decision(s)
 
     return change(auth, eid, stop)
 
@@ -505,6 +554,21 @@ def observe(
 
     def add(s):
         require(s["step"] == "measure", "不在等待检测阶段", 409)
+        if s.get("pair_pending") or (s["single"] and s.get("plan") == ["diastolic"]):
+            first = next(
+                x
+                for x in reversed(s["measurements"])
+                if x["type"] == "systolic" and x["quality"] == "valid"
+            )
+            require(
+                body.type == "diastolic"
+                and body.device_id == first["device_id"]
+                and body.source == "simulated"
+                and isinstance(body.value, float)
+                and (body.quality != "valid" or body.value < first["value"]),
+                "请核对配对设备与舒张压，舒张压应低于收缩压",
+                422,
+            )
         x = body.model_dump(mode="json")
         day = body.measured_at.astimezone(CN).date()
         m, days = t.age(s["birth"], day)
@@ -579,6 +643,9 @@ def observe(
                 "请核对类型、单位和数值格式",
                 422,
             )
+        if not s["single"]:
+            s["defer_action"] = True
+            s["free_measure"] = False
         t.observe(s, x)
 
     return enhance(auth, change(auth, body.encounter_id, add, body), key)
@@ -607,5 +674,8 @@ async def parse(request: Request, auth=Auth):
         raise HTTPException(422, "无法安全解析该文件")
 
 
-if Path("dist-v2").is_dir():
-    app.mount("/", StaticFiles(directory="dist-v2", html=True), name="web")
+from .routes import register  # noqa: E402
+
+register(app, Auth, regular, lock, change, child, Body)
+if Path("dist-v3").is_dir():
+    app.mount("/", StaticFiles(directory="dist-v3", html=True), name="web")

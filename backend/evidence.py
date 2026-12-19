@@ -1,4 +1,4 @@
-"""Curated summaries and one attributed CDC excerpt."""
+"""Curated summaries and attributed CDC excerpts."""
 
 import hashlib
 import sqlite3
@@ -9,6 +9,7 @@ import math
 from collections import Counter
 from pathlib import Path
 from .sources import SOURCES
+from . import semantic
 
 DOC = {k: (n, v, region, url) for k, n, v, _, region, _, _, url, _ in SOURCES}
 DOC.update(
@@ -83,14 +84,42 @@ DOC.update(
 )
 
 
+DOC["RETURN"] = (
+    "CDC · About Respiratory Illnesses",
+    "网页核对 2026-12-18",
+    "美国",
+    "https://www.cdc.gov/respiratory-viruses/about/",
+)
+
+
+def sections(text, limit=160):
+    """Parse reviewed sections only. Split at sentence boundaries, retaining section metadata."""
+    for line in text.splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        code, *metadata, body = [x.strip() for x in line.split("|")]
+        if len(metadata) != 6 or not body:
+            raise ValueError(code)
+        pieces, part = [], ""
+        for sentence in re.split(r"(?<=[。！？])|(?<=\. )", body):
+            if not sentence:
+                continue
+            if len(sentence) > limit:
+                raise ValueError(f"Review long sentence in {code}")
+            if part and len(part + sentence) > limit:
+                pieces.append(part)
+                part = ""
+            part += sentence
+        pieces.append(part)
+        for index, value in enumerate(pieces):
+            key = code if not index else f"{code}_{index+1}"
+            yield key, *metadata, value, code.endswith("_TEXT")
+
+
 def catalog():
     rows = []
-    for line in (
-        Path(__file__).with_name("abstracts.txt").read_text("utf8").splitlines()
-    ):
-        if not line or line.startswith("#"):
-            continue
-        code, doc, sec, a, b, scene, tags, body = [x.strip() for x in line.split("|")]
+    text = Path(__file__).with_name("abstracts.txt").read_text("utf8")
+    for code, doc, sec, a, b, scene, tags, body, excerpt in sections(text):
         title, v, region, url = DOC[doc]
         if not (
             body and sec and url.startswith("https://") and 0 <= int(a) < int(b) <= 156
@@ -110,15 +139,22 @@ def catalog():
                 scene=scene,
                 tags=tags,
                 body=body,
-                kind="原文短引" if code == "RSV_TEXT" else "自撰事实摘要",
+                kind="原文短引" if excerpt else "自撰事实摘要",
                 license="Source: CDC · 仅引一条事实。引用不表示 CDC、ATSDR、HHS 或美国政府认可本产品。"
-                if code == "RSV_TEXT"
+                if excerpt
                 else "自撰事实摘要，禁止据此转载原文",
                 review="未专业审核",
                 limit="仅0至59天，须核对精确日龄"
                 if code == "NEO"
                 else "仅限所列场景与月龄的合成研究",
-                updated="2026-12-16",
+                publisher=title.split(" · ")[0]
+                if " · " in title
+                else ("国家卫健委" if doc == "GI" else title),
+                published=v if "核对" not in v else "原发布日期未核实",
+                updated="2026-12-18"
+                if code in ("RETURN_TEXT", "FLU_TEXT", "CHECK", "RELAPSE", "RAPID")
+                else "2026-12-16",
+                digest=hashlib.sha256(body.encode("utf8")).hexdigest()[:16],
             )
         )
     return rows
@@ -179,6 +215,7 @@ def search(tags, months):
                     )
                 )
             }
+            semantic_scores = semantic.rank(ROWS, " ".join(tags)[:200])
             scored = []
             for k, v in c.execute("select code,vec from chunks"):
                 r = BY_ID[k]
@@ -189,8 +226,16 @@ def search(tags, months):
                     k, 0
                 )
                 exact = set(tags) & set(r["tags"].split())
-                if exact or score > 0.075:
-                    scored.append(dict(r, score=round(score + len(exact), 4)))
+                dense = semantic_scores.get(k, 0)
+                if exact or score > 0.075 or dense > 0.62:
+                    scored.append(
+                        dict(
+                            r,
+                            semantic=dense,
+                            lexical=round(score, 5),
+                            score=round(score + len(exact) + 0.85 * dense, 4),
+                        )
+                    )
             return sorted(scored, key=lambda r: -r["score"])[:16]
     except (sqlite3.Error, ValueError, KeyError):
         return []

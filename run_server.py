@@ -10,12 +10,12 @@ import uvicorn
 
 def open_browser():
     try:
-        if webbrowser.open("http://127.0.0.1:8767/"):
+        if webbrowser.open("http://127.0.0.1:8773/"):
             return
     except Exception:
         pass
     logging.getLogger("uvicorn.error").warning(
-        "Could not open a browser. Open http://127.0.0.1:8767/ manually."
+        "Could not open a browser. Open http://127.0.0.1:8773/ manually."
     )
 
 
@@ -29,6 +29,6 @@ class LocalServer(uvicorn.Server):
 if __name__ == "__main__":
     LocalServer(
         uvicorn.Config(
-            "backend.main:app", host="127.0.0.1", port=8767, access_log=False
+            "backend.main:app", host="127.0.0.1", port=8773, access_log=False
         )
     ).run()

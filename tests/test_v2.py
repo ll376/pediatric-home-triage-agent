@@ -154,8 +154,10 @@ def test_synonym(danger):
     assert (
         s["answers"]["danger"] == "均无，能喝下"
         and s["plan"] == ["respiratory_rate", "spo2"]
-        and s["step"] == "measure"
+        and s["step"] == "exposure"
     )
+    s = msg(a, s, "没有接触")
+    assert s["step"] == "measure" and s["plan"] == ["respiratory_rate", "spo2"]
 
 
 @pytest.mark.parametrize("kind", t.IVD)
@@ -213,7 +215,9 @@ def test_correct_and_replan():
     r = msg(a, s, "说错了，没有咳嗽，是腹泻")
     assert (
         r["step"] == "hydration"
-        and r["plan"] == ["temperature"]
+        and r["plan"] == []
+        and "fever" in r["candidates"]
+        and not r["request"]
         and "咳嗽" in r["否认"]
     )
 
@@ -312,7 +316,10 @@ def test_cloud_guard(monkeypatch):
 
 def test_registry():
     r = call("/knowledge?q=RSV&months=30")
-    assert r["ready"] and len(r["tools"]) == 19 and len(r["tests"]) == 19
+    assert r["ready"] and len(r["tools"]) == 19 and len(r["tests"]) == 20
+    assert {"adeno", "rota"} <= r["tests"].keys() and not r["tests"]["adeno"][
+        "available"
+    ]
     assert all(not v["home"] and v["review"] for v in r["tests"].values())
     assert {"KIT", "RSV"} <= {x["id"] for x in r["hits"]}
     assert "KIT" not in {x["id"] for x in call("/knowledge?q=RSV&months=3")["hits"]}

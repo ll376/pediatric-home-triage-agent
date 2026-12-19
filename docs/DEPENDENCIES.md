@@ -262,24 +262,33 @@ python | anyio | 4.16.0 | MIT
 python | certifi | 2026.11.20 | MPL-2.0
 python | click | 8.5.1 | BSD-3-Clause
 python | colorama | 0.4.6 | BSD License
+python | coloredlogs | 15.0.1 | MIT
 python | fastapi | 0.168.1 | MIT
+python | flatbuffers | 26.12.11 | Apache 2.0
 python | greenlet | 3.5.6 | MIT AND PSF-2.0
 python | h11 | 0.16.0 | MIT
 python | httpcore | 1.0.9 | BSD-3-Clause
 python | httpx | 0.28.1 | BSD-3-Clause
+python | humanfriendly | 10.0 | MIT
 python | idna | 3.22 | BSD-3-Clause
 python | iniconfig | 2.3.1 | MIT
+python | mpmath | 1.3.0 | BSD
+python | numpy | 2.2.6 | Copyright (c) 2005-2024, NumPy Developers.
+python | onnxruntime | 1.22.1 | MIT License
 python | opentelemetry-api | 1.46.1 | Apache-2.0
 python | packaging | 26.4 | Apache-2.0 OR BSD-2-Clause
 python | pillow | 13.0.0 | MIT-CMU
 python | pluggy | 1.7.0 | MIT
+python | protobuf | 7.37.0 | BSD-3-Clause
 python | pydantic | 2.14.4 | MIT
 python | pydantic_core | 2.50.5 | MIT
 python | pypdf | 7.4.0 | BSD-3-Clause
+python | pyreadline3 | 3.5.7 | BSD-3-Clause
 python | pytest | 8.4.1 | MIT
 python | python-multipart | 0.0.34 | Apache-2.0
 python | ruff | 0.12.11 | MIT License
 python | starlette | 1.10.0 | BSD-3-Clause
+python | sympy | 1.14.0 | BSD
 python | typing-inspection | 0.4.5 | MIT
 python | typing_extensions | 4.16.0 | PSF-2.0
 python | uvicorn | 0.57.0 | BSD-3-Clause

@@ -79,7 +79,7 @@ for code, name, en, device, why, refs in [
         "Heart rate",
         "心率传感器",
         "发热伴其他症状时补充循环信息",
-        ["HR", "VITAL"],
+        ["HR", "VITAL", "NG143", "SCHOOL"],
     ),
     (
         "systolic",
@@ -87,7 +87,7 @@ for code, name, en, device, why, refs in [
         "Systolic pressure",
         "儿童袖带",
         "异常心率后由专业人员评估",
-        ["BP", "SEPSIS"],
+        ["BP", "SBP"],
     ),
     (
         "diastolic",
@@ -95,7 +95,7 @@ for code, name, en, device, why, refs in [
         "Diastolic pressure",
         "儿童袖带",
         "与收缩压配对记录",
-        ["BP", "SEPSIS"],
+        ["BP", "SBP"],
     ),
 ]:
     register(code, name, en, device, "无创模拟", why, refs)
@@ -119,7 +119,8 @@ for code, name, en, sample, ref in [
     ("urine", "尿多项", "Urinalysis", "尿液", "UTI"),
     ("leu", "尿白细胞及亚硝酸盐", "Leukocyte and nitrite", "尿液", "URINE"),
     ("protein", "尿蛋白、糖及酮体", "Protein, glucose and ketones", "尿液", "DM"),
-    ("rota", "轮状及腺病毒", "Rotavirus / adenovirus", "粪便", "GI"),
+    ("rota", "轮状病毒", "Rotavirus", "粪便", "GI"),
+    ("adeno", "腺病毒", "Adenovirus", "粪便", "GI"),
     ("crp", "C反应蛋白", "CRP", "血液", "NG143"),
     ("glucose", "血糖及血酮", "Glucose / ketones", "血液", "DM"),
     ("fobt", "便潜血", "Fecal occult blood", "粪便", "GI"),
@@ -166,6 +167,8 @@ def check_test_eligibility(s, test_id: str) -> str:
         return "设备或试剂不可用"
     if k in s["skipped"]:
         return "已跳过"
+    if k in s.get("reported", {}):
+        return "已有家长报告读数，未核实，不自动重测"
     if k in s["valid"]:
         return "已收到有效结果"
     codes = {x["id"] for x in s["refs"]}
@@ -188,20 +191,24 @@ def check_test_eligibility(s, test_id: str) -> str:
         if not set(REGISTRY[k]["references"]) <= codes:
             return "缺试剂或病原依据"
         return ""
-    if k == "temperature" and set(topics) & {"发热", "消化", "排尿"}:
+    fever = "发热" in topics
+    rapid = "呼吸增快" in symptoms
+    if k == "temperature" and (fever or s["facts"].get("发热") == "未知"):
         return ""
-    if k in ["respiratory_rate", "spo2"] and "呼吸" in topics:
-        if set(symptoms) & {"咳嗽", "喘息"} or s["history"] or "发热" in topics:
+    if k in ("respiratory_rate", "spo2") and "呼吸" in topics:
+        if rapid or set(symptoms) & {"咳嗽", "喘息"} or s["history"] or fever:
             return ""
     if (
         k == "heart_rate"
-        and "发热" in topics
-        and (len(topics) > 1 or s["severity"] == "重")
-        and "temperature" in s["valid"]
+        and fever
+        and ("temperature" in s["valid"] or "temperature" in s.get("reported", {}))
     ):
+        if s["months"] < 60 or "SCHOOL" in codes and len(topics) > 1:
+            return ""
+    if k == "respiratory_rate" and fever and s["months"] < 60 and "NG143" in codes:
         return ""
-    if k in ["systolic", "diastolic"]:
-        return "仅限专业配对复核，不延误转诊"
+    if k in ("systolic", "diastolic"):
+        return "仅在专业环境下成对模拟；心率异常直接转介，不等待血压"
     return "暂无相应指征"
 
 
@@ -233,6 +240,7 @@ def build(s):
     s["available"] = get_available_tests(s)
     s["excluded"] = {}
     s["tasks"] = []
+    s["optional"] = []
     s["plan"] = []
     for k in [
         "temperature",
@@ -249,11 +257,35 @@ def build(s):
             continue
         meta = get_test_indications(s, test_id=k)
         codes = [x["id"] for x in s["refs"] if x["id"] in meta["references"]]
-        s["tasks"].append(
+        # Eligible, not prescribed. An optional action needs a grounded model vote.
+        optional = (
+            k == "heart_rate" and len(s["topics"]) == 1 and s["severity"] != "重"
+        ) or (k == "respiratory_rate" and "呼吸" not in s["topics"])
+        if optional and (
+            s.get("optional_used")
+            or not (
+                "temperature" in s["valid"] or "temperature" in s.get("reported", {})
+            )
+        ):
+            s["excluded"][k] = "暂不追加发热相关模拟指标"
+            continue
+        if optional:
+            codes = (
+                ["NG143"]
+                if k == "respiratory_rate"
+                else [c for c in codes if c in ("HR", "NG143")]
+            )
+        (s["optional"] if optional else s["tasks"]).append(
             dict(
                 test_id=k,
                 name=meta["name"],
-                why="、".join(s["确认"]) + " · " + meta["indication"],
+                why="、".join(s["确认"])
+                + " · "
+                + (
+                    "补充发热评估中的" + meta["name"] + "（专业评估模拟）"
+                    if optional
+                    else meta["indication"]
+                ),
                 priority=3 if k in IVD else 2 if k == "heart_rate" else 1,
                 missing=s["candidates"],
                 references=codes,
@@ -266,7 +298,10 @@ def build(s):
                 else "收到后复核质量及适龄风险，再决定是否继续",
             )
         )
+    if "呼吸增快" in s["确认"]:
+        s["tasks"].sort(key=lambda x: x["test_id"] != "respiratory_rate")
     s["plan"] = [x["test_id"] for x in s["tasks"]]
+    s["choices"] = [] if "danger" in s["candidates"] else s["tasks"] + s["optional"]
 
 
 @tool

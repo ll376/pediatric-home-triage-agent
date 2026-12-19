@@ -1,13 +1,16 @@
-import os, tempfile, uuid
+import os
+import tempfile
+import uuid
 from datetime import timedelta, datetime
-import pytest, httpx
+import pytest
+import httpx
 from fastapi.testclient import TestClient
 
 tmp = tempfile.TemporaryDirectory()
 os.environ["TRIAGE_DB"] = tmp.name + "/unit.db"
 os.environ["MODEL_URL"] = "http://127.0.0.1:1/v1"
-from backend.main import app, db, t, today, CN, guests
-from backend import provider
+from backend.main import app, db, t, today, CN, guests  # noqa: E402
+from backend import provider  # noqa: E402
 
 client = TestClient(app)
 base = "/api/v1"
@@ -169,14 +172,17 @@ def test_gi():
     a = profile()
     s = flow(a, "腹泻")
     assert "hydration" in s["answers"]
-    assert read(a, s)["risk"] == t.UNKNOWN
+    assert s["facts"]["发热"] == "否认" and s["risk"] == t.UNKNOWN
+    assert not s["measurements"] and "temperature" in s["excluded"]
 
 
 def test_conflict():
     a = profile()
     s = flow(a, "咳嗽")
     read(a, s, value=36)
-    read(a, s, value=39)
+    s = read(a, s, value=39)
+    assert s["step"] == "activity"
+    s = msg(a, s, "精神饮水尿量都正常")
     r = call("/encounters/" + s["id"] + "/finish", a, {})
     assert r["risk"] != t.HOME and "同项读数不一致" in r["flags"]
 
@@ -291,7 +297,7 @@ def test_guest():
 
     before = counts()
     a = profile(guest=True)
-    s = read(a, flow(a, "腹泻"))
+    s = read(a, flow(a, "今天发烧，精神好，喝水正常，尿量正常"))
     assert s["report"] and s["model"]["status"] == "访客禁用模型"
     assert client.post(base + "/parse", headers=a, content=b"data").status_code == 404
     call("/guests", a, method="DELETE")
@@ -403,7 +409,10 @@ def test_history_and_reminder_crud():
     call("/records/conditions", a, dict(**x))
     assert read(a, flow(a, "发热"))["risk"] == t.HOME
     call("/records/conditions", a, {**x, "text": "免疫缺陷"})
-    assert read(a, flow(a, "发热"))["risk"] == t.VISIT
+    urgent = msg(a, begin(a), "发热")
+    assert (
+        urgent["risk"] == t.VISIT and not urgent["measurements"] and not urgent["plan"]
+    )
 
 
 def test_public_health_never_enters_report():

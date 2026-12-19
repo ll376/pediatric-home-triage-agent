@@ -15,3 +15,10 @@ HuatuoGPT-o1 | [上游](https://github.com/FreedomIntelligence/HuatuoGPT-o1) · 
 **Source: CDC. 引用及链接不表示 CDC、ATSDR、HHS 或美国政府认可本项目、产品或任何试剂。** 见 [CDC 材料使用条件](https://www.cdc.gov/other/agencymaterials.html)。具体材料仍须核对署名、第三方权利和地域限制。
 
 权重 SHA-256 核验值分别为 09b02b8142c6456a41c5e913b71258d32e6afe02bec831a31381e1e95b0add28 和 4643521a184cb26df0f7c57da9aead0c632b286a9aff103c9f9dca4dc059abd7。下载与加载时均校验。模型、框架与第三方医学来源均不代表临床认可。
+
+## V3 增量
+
+- [BAAI/bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5) 标注 MIT。[Xenova ONNX 转换](https://huggingface.co/Xenova/bge-small-zh-v1.5/tree/75c43b069aac4d136ba6bc1122f995fedcfd2781) 仅在运行时下载词表与量化编码器。模型未训练，项目编写分词、池化和混合排序。权重不装入源码包。
+- [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.22.1，MIT。[NumPy](https://github.com/numpy/numpy) 2.2.6，BSD-3-Clause，二进制附属组件另有声明。仅用其推理与矩阵运算。其余锁定依赖及可选平台包见 [声明清单](DEPENDENCIES.md)。
+- Windows.Media.Ocr 是系统组件，依赖本机语言包，不分发。Pillow 与 pypdf 负责图像、PDF 输入检查。V3 只增加自撰摘要、短引及书目信息，[目录](KNOWLEDGE.md) 标注了来源，未获得转载完整指南或试剂说明书的授权。
+- 测试档案、对话输入、数值和报告图片模板均为项目构造的合成素材。无真实患者数据。源码分发前进行文件类型、常见密钥与依赖声明检查，未做法律认证。

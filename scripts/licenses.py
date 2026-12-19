@@ -17,7 +17,7 @@ for f in ("package-lock.json", "inference/package-lock.json"):
             )
         )
 for line in Path("requirements.txt").read_text().splitlines():
-    name, version = line.split("==")
+    name, version = line.partition(";")[0].strip().split("==")
     m = metadata(name)
     lic = (
         m.get("License-Expression")

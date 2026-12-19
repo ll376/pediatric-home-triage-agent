@@ -1,4 +1,5 @@
 import re
+from . import facts as semantics
 from datetime import date
 
 
@@ -7,8 +8,8 @@ VISIT = "建议就医"
 UNKNOWN = "无法评估"
 HOME = "居家观察"
 WARNING = "若呼吸困难、口唇发紫、抽搐、叫不醒、无法喝水或喝什么都吐，立即拨打 120 或就近急诊。"
-DANGER = r"失去知觉|没有意识|意识模糊|无法唤醒|呼吸时胸口凹陷|不省人事|无法进水|水也喝不下|无法吞咽|喘不上气|喘不过气|呼吸不顺|口周青紫|嘴巴变紫|抽筋|人事不省|昏睡不醒|意识丧失|不省人事|喝啥吐啥|水都喝不了|呼吸不了|停止呼吸|呼吸微弱|呼吸吃力|呼吸很快|呼吸困难|不能唤醒|叫不起来|呼吸(?:很|非常|特别)?(?:困难|费力|急促|暂停|停止|不畅)|喘(?:不[上过来]|憋|不过|不上)|气促|鼻扇|三凹征|胸[壁口].{0,4}凹陷|窒息|不呼吸|没[有了]?呼吸(?!困难|费力|急促|暂停|不畅)|发绀|紫绀|(?:嘴|唇|脸).{0,5}(?:紫|蓝|青)|抽搐|抽风|惊厥|意识(?:不清|障碍|模糊)|昏迷|叫不醒|唤不醒|无反应|没[有]?反应|嗜睡|昏厥|喝不[进下]|无法(?:喝|饮|进食|吃奶)|不能(?:喝|饮|吃奶)|拒奶|(?:喝|吃|喂).{0,6}(?:都吐|就吐|全吐)|呕血|吐血|呕吐绿色|颈部僵硬|按压不褪色|休克|失去意识"
-CONCERN = "尿少|尿量减少|尿很少|无尿|没尿|精神差|精神不好|反应弱|血便|便血|持续腹痛|剧痛|频繁呕吐|皮疹|呼吸快|呼吸增快|吃奶减少|加重|脱水|哭闹不止"
+DANGER = r"失去知觉|没有意识(?!障碍|模糊|不清|异常)|意识模糊|无法唤醒|呼吸时胸口凹陷|不省人事|无法进水|水也喝不下|无法吞咽|喘不上气|喘不过气|呼吸不顺|口周青紫|嘴巴变紫|抽筋|人事不省|昏睡不醒|意识丧失|不省人事|喝啥吐啥|水都喝不了|呼吸不了|停止呼吸|呼吸微弱|呼吸吃力|呼吸很快|呼吸困难|不能唤醒|叫不起来|呼吸(?:很|非常|特别)?(?:困难|费力|急促|暂停|停止|不畅)|喘(?:不[上过来]|憋|不过|不上)|气促|鼻扇|三凹征|胸[壁口](?:吸气时|有|明显|出现|向内)*凹陷|窒息|不呼吸|没[有了]?呼吸(?=$|[,、。]|了|啦)|发绀|紫绀|(?:嘴唇?|口唇|唇|脸)(?:颜色|变成|变|发|呈|是|有点|明显){0,3}(?:紫|蓝|青)|抽搐|抽风|惊厥|意识(?:不清|障碍|模糊|异常)|昏迷|叫不醒|唤不醒|无反应|没[有]?反应|嗜睡|昏厥|喝不[进下]|无法(?:喝|饮|进食|吃奶)|不能(?:喝|饮|吃奶)|拒奶|(?:喝|吃|喂).{0,6}(?:都吐|就吐|全吐)|呕血|吐血|呕吐绿色|颈部僵硬|按压不褪色|休克|失去意识"
+CONCERN = "尿少|尿量减少|尿很少|无尿|没尿|精神差|精神(?:不太|不)好|反应弱|血便|便血|持续腹痛|剧痛|频繁呕吐|皮疹|吃奶减少|加重|脱水|哭闹不止"
 UNITS = {
     "temperature": "°C",
     "spo2": "%",
@@ -29,7 +30,8 @@ def age(birth, day):
 DANGER += r"|发紫|喘不动|喘得厉害|憋气|呼吸停了|吸不上气|呼吸不来|怎么叫都不醒|意识丧失|失去反应|晕倒|晕厥|倒地不起|昏倒|失去知觉|叫不应|突然没了反应|不省人事|抽起了风|喝不了|不能进水|完全喝不下|胆汁样呕吐|脖子硬|按压不退色|四肢冰凉|反复惊跳|抽了起来"
 DANGER += r"|(?:水|奶|东西).{0,4}(?:咽不下|吞不下)|(?:喊|叫|摇|拍).{0,4}不醒|(?:晕|昏)过去|没了意识|失去意识|意识丢失|突然不动了|呼之不应|没有应答|一口水也咽不下|呼吸断断续续"
 PATTERNS = {
-    "咳嗽": "咳",
+    "呼吸增快": r"(?:呼吸(?:频率|次数)?|喘气|换气)(?:比(?:平常|平时|以前|往常)|明显|有点|变得|比较|稍微|略|偏|加|增|变|更|较|在|快了点)*(?:快|增多|加速|变多|增加)|(?:每分钟|一分钟)呼吸次数增多",
+    "咳嗽": "咳嗽|咳",
     "鼻塞": "鼻塞|鼻涕|鼻子堵",
     "咽痛": "嗓子疼|咽痛|喉咙痛|喉咙疼",
     "喘息": "喘息|喘鸣",
@@ -40,7 +42,7 @@ PATTERNS = {
     "尿痛": "尿痛|尿频|小便疼",
 }
 GROUPS = {
-    "呼吸": ["咳嗽", "鼻塞", "咽痛", "喘息"],
+    "呼吸": ["呼吸增快", "咳嗽", "鼻塞", "咽痛", "喘息"],
     "消化": ["腹泻", "呕吐", "腹痛"],
     "发热": ["发热"],
     "排尿": ["尿痛"],
@@ -48,24 +50,22 @@ GROUPS = {
 
 
 def status(text, match):
-    prefix = text[: match.start()]
-    if re.search("不确定|不清楚|好像|可能|不知道", prefix[-6:]):
-        return "未知"
-    if re.search(
-        "(没有|没|不|无|未见|否认|不伴|不是|并非|不再)(明显|再|出现|过|了)?$", prefix
-    ):
-        return "否认"
-    return "确认"
+    return semantics.polarity(text[: match.start()])
 
 
 def positive(pattern, text):
     return any(status(text, x) != "否认" for x in re.finditer(pattern, text))
 
 
+def event_for(text):
+    return semantics.parse(text, {**PATTERNS, "危险": DANGER, "警示": CONCERN}, UNITS)
+
+
 def check_red_flags(s, text):
-    v = re.sub(r"[\s\u200b]", "", text)
+    v = semantics.normalize(text)
+    event = s.get("last_event") if s.get("event_text") == text else event_for(text)
     if (
-        positive(DANGER, v)
+        any(x["concept"] == "危险" and x["status"] != "否认" for x in event["mentions"])
         or v == "有危险信号"
         or (
             s["step"] == "danger"
@@ -73,52 +73,86 @@ def check_red_flags(s, text):
         )
     ):
         return RED, "出现或疑似危险信号，停止非必要检测。", "CN"
-    if positive(CONCERN, v):
+    alerts = []
+    for x in event["readings"]:
+        if x["status"] != "确认" or x["historical"]:
+            continue
+        # Escalation only. Never mark a caregiver value as verified.
+        r = interpret_test_result(dict(x, age_months=s["months"], quality="valid"))
+        if r["risk"]:
+            alerts.append((r["risk"], "家长报告，未经设备核实。" + r["text"], r["ref"]))
+    if alerts:
+        return sorted(alerts, key=lambda x: x[0] != RED)[0]
+    if any(x["concept"] == "警示" and x["status"] != "否认" for x in event["mentions"]):
         return VISIT, "有需及时面诊的异常表现，请现在联系儿科。", "CN"
 
 
 def extract_medical_facts(s, text):
-    v = re.sub(r"\s+", "", text)
+    v = semantics.normalize(text)
     a = s["answers"]
-    facts = s["facts"]
     k = s["step"]
     if not s["turns"]:
         a["chief"] = text
-    for sentence in re.split("[，。；,;]|但是|其实|更正|说错了|后来|现在", v):
-        # Shared negation only spans an uninterrupted list of symptom words.
-        terms = re.split(r"、|以及|和|及|或", sentence)
-        if len(terms) > 1 and re.search(
-            r"(?:没有|否认|不伴|未见|无)(?:咳嗽|咳|鼻塞|咽痛|发烧|发热|腹泻|腹痛|呕吐|尿痛)$",
-            terms[0],
-        ):
-            for i in range(1, len(terms)):
-                if not re.fullmatch(
-                    r"咳嗽|咳|鼻塞|咽痛|发烧|发热|腹泻|腹痛|呕吐|尿痛", terms[i]
-                ):
-                    break
-                terms[i] = "没有" + terms[i]
-            sentence = "、".join(terms)
-        for name, regex in PATTERNS.items():
-            for hit in re.finditer(regex, sentence):
-                facts[name] = status(sentence, hit)
-        temp = re.search(
-            r"(?:体温(?:是|为|有)?|烧到|烧了|(?=\d+(?:\.\d+)?(?:度|℃|°C)))(?<!\d)((?:3[89]|4\d)(?:\.\d+)?)(?:度|℃|°C|$)",
-            sentence,
-        )
-        if temp and status(sentence, temp) == "确认":
-            facts["发热"] = "确认"
-            s["reported_temperature"] = float(temp.group(1))
-        if re.search("没有发热|没发烧|没烧|退烧了", sentence):
-            facts["发热"] = "否认"
+    event = event_for(text)
+    s.update(last_event=event, event_text=text)
+    semantics.merge(s, event, PATTERNS, GROUPS)
+    if s["valid"].get("temperature", 0) >= 38 and "发热" not in s["topics"]:
+        s["topics"].append("发热")
+    for sentence in re.split("[，。；,;]", v):
         if re.search("哮喘|免疫缺陷|先心病", sentence):
             s["reported_history"] = sentence[:48]
-    if re.search(
+    if k == "danger" and v in ("不清楚", "不知道", "不确定", "无法判断"):
+        a["danger"] = "不确定"
+    denied = " ".join(
+        x["span"]
+        for x in event["mentions"]
+        if x["concept"] == "危险" and x["status"] == "否认"
+    )
+    prior = s.setdefault("denied_signals", [])
+    if denied:
+        prior.append(denied)
+    denied = " ".join(prior)
+    screened = all(
+        re.search(p, denied)
+        for p in ("呼吸|喘", "紫|青|蓝|绀", "抽|惊厥", "醒|意识|反应")
+    )
+    blanket = re.search(
         "均无|都没有|没有这些|没有上述|没有危险|全都没有|都无|都没|均没有|以上都没有", v
-    ) and re.search(
-        "能喝|喝水正常|喝水没问题|能正常喝|可以喝|饮水正常|正常喝水|喝得下", v
+    )
+    drinking = re.search(
+        "能喝|能正常喝|可以喝|正常喝水|喝得下|喝水没问题|(?:喝水|饮水)(?:都|也|一切)?正常|可以正常喝",
+        v,
+    )
+    if screened or (
+        k == "danger"
+        and (
+            blanket
+            or re.fullmatch(r"(?:没有|无|否)(?:[,，]?(?:能|可以|正常|喝水|饮水).*)?", v)
+        )
     ):
+        s["danger_denied"] = True
+    if drinking:
+        s["drinking"] = True
+    if s.get("danger_denied") and s.get("drinking"):
         a["danger"] = "均无，能喝下"
-    if re.search("呼吸如常|呼吸正常|呼吸和平时一样|呼吸平稳|呼吸和以前一样", v):
+    if k == "danger" and re.search("不能确定|说不清", v):
+        a["danger"] = "不确定"
+    if (
+        "呼吸增快" in s["确认"]
+        and re.search("呼吸如常|呼吸正常|呼吸平稳", v)
+        and not any(x["concept"] == "呼吸增快" for x in event["mentions"])
+    ):
+        # A later normal description cannot silently cancel earlier concern.
+        s["flags"].append("呼吸变化需复核")
+    if "呼吸增快" in s["确认"]:
+        a["breath"] = "呼吸快"
+        s["resting"] = bool(
+            s.get("resting") or re.search("平静|安静|静息|睡着|不活动|休息", v)
+        )
+    elif (
+        re.search("呼吸如常|呼吸正常|呼吸和平时一样|呼吸平稳|呼吸和以前一样", v)
+        or "呼吸增快" in s["否认"]
+    ):
         a["breath"] = "呼吸如常"
     if re.search("饮水尿量正常|喝水和尿量正常|喝水正常.*尿量正常", v) and re.search(
         "无上述异常|无血便.*无腹痛|没有血便.*没.*腹痛", v
@@ -128,10 +162,29 @@ def extract_medical_facts(s, text):
         "精神饮水尿量都正常|精神好.*喝水正常.*尿量正常|精神、饮水和排尿都如常", v
     ):
         a["activity"] = "精神饮水尿量都正常"
-
+    if k == "fever" and "发热" in s["facts"]:
+        a[k] = s["facts"]["发热"]
+    if k == "exposure" and re.search("没有|无接触|不清楚|不确定", v):
+        a[k] = text
+    if k == "character" and v not in ("不确定", "不知道"):
+        a[k] = text
+    if k == "clarify":
+        a[k] = text
+    if k not in ("chief", "measure", "report", "danger") and v in (
+        "不知道",
+        "不清楚",
+        "不确定",
+        "记不清",
+    ):
+        a[k] = "不确定"
+    timing = re.sub(
+        r"(?:昨天|今天|昨晚|刚刚|刚才)(?=(?:测|量|体温|血氧|心率|呼吸频率|用体温计))",
+        "",
+        v,
+    )
     d = re.findall(
         r"(今天|刚刚|刚才|昨晚|昨天|前天|[一二两三四五六七八九十\d]+(?:个小时|小时|天|日|周))",
-        v,
+        timing,
     )
     if d:
         specific = [
@@ -140,22 +193,19 @@ def extract_medical_facts(s, text):
             if re.search(r"小时|[天日周]$", value)
             and value not in ("今天", "昨天", "前天")
         ]
-        a["duration"] = specific[-1] if specific else d[-1]
+        if (
+            specific
+            or k == "duration"
+            or "duration" not in a
+            or re.search("开始|起病|说错|更正", v)
+        ):
+            a["duration"] = specific[-1] if specific else d[-1]
         if v in ("2至4天", "5天或更久"):
             a["duration"] = text
     if re.search("轻微|有点|不严重", v):
         s["severity"] = "轻"
     elif re.search("严重|剧烈|很厉害", v):
         s["severity"] = "重"
-    if k not in ("measure", "chief", "report") and k not in a:
-        a[k] = "不确定"
-    s["topics"] = [
-        topic
-        for topic, keys in GROUPS.items()
-        if any(facts.get(x) == "确认" for x in keys)
-    ]
-    for key in ("确认", "否认", "未知"):
-        s[key] = [name for name, val in facts.items() if val == key]
 
 
 def related(s):
@@ -234,6 +284,11 @@ def interpret_test_result(x):
         if m < 60 and v <= 95:
             return out("血氧需结合发热及呼吸情况尽快复核。", "LUNG", VISIT)
         return out("需核对探头与环境，单次读数不能排除异常。", "SEPSIS")
+    if typ == "diastolic" and x.get("metadata", {}).get("pair") == "yes":
+        return out(
+            "血压仅作配对记录，欠缺身高百分位及临床评估，不判定正常。",
+            "BP" if m < 60 else "SEPSIS",
+        )
     if typ == "systolic" and m >= 144 and v <= 90:
         return out("达到急诊评估中的低收缩压警示条件。", "SBP", RED)
     return out(

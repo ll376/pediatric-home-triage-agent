@@ -11,7 +11,7 @@ def now():
 
 def run():
     with httpx.Client(
-        base_url="http://127.0.0.1:8767/api/v1/", trust_env=False, timeout=60
+        base_url="http://127.0.0.1:8773/api/v1/", trust_env=False, timeout=60
     ) as c:
 
         def post(path, **data):

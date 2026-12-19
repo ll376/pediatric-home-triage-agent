@@ -52,7 +52,11 @@ def get_health_baseline(s, previous: list[dict]) -> dict:
         for k in safety.UNITS
         if (
             vals := [
-                x["value"] for x in latest if x["type"] == k and x["quality"] == "valid"
+                x["value"]
+                for x in latest
+                if x.get("healthy_confirmed") is True
+                and x["type"] == k
+                and x["quality"] == "valid"
             ][:10]
         )
     }
