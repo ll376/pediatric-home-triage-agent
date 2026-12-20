@@ -21,7 +21,7 @@ from .safety import UNITS
 
 Path(".runtime").mkdir(exist_ok=True)
 engine = create_engine(
-    "sqlite:///" + os.getenv("TRIAGE_DB", ".runtime/xiaoya-v3.db"),
+    "sqlite:///" + os.getenv("TRIAGE_DB", ".runtime/xiaoya-v31.db"),
     connect_args={"check_same_thread": False},
 )
 

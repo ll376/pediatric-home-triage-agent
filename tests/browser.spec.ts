@@ -25,44 +25,18 @@ for (const width of [1366, 390]) {
         ),
       ).toBe(true);
     await fits();
-    for (const label of [
-      "我先描述情况",
-      "咳嗽",
-      "均无，能喝下",
-      "呼吸如常",
-      "今天开始",
-      "没有接触",
-      "提交模拟数据",
-      "提交模拟数据",
-    ])
-      await click(p, label);
-    await expect(p.getByRole("heading", { name: "无法评估" })).toBeVisible();
+    for (const label of ["我先描述情况","咳嗽","呼吸如常","精神正常","今天开始","没有发热","干咳"])
+      await click(p,label);
+    await expect(p.getByRole("heading",{name:"无法评估"})).toBeVisible();
     await fits();
-    for (const label of [
-      "返回首页",
-      "我先描述情况",
-      "腹泻或呕吐",
-      "均无，能喝下",
-      "饮水尿量正常，无上述异常",
-      "腹泻",
-      "今天开始",
-      "一两次，没有发热",
-    ])
-      await click(p, label);
+    for(const label of ["返回首页","我先描述情况","腹泻","能喝水","尿量正常","没有血便","1次","精神正常"])
+      await click(p,label);
     await expect(p.getByText("消化相关症状，病因未定")).toBeVisible();
-    for (const label of [
-      "返回首页",
-      "我先描述情况",
-      "发热",
-      "均无，能喝下",
-      "今天开始",
-      "精神饮水尿量都正常",
-      "提交模拟数据",
-    ])
-      await click(p, label);
-    await expect(
-      p.getByRole("heading", { name: "居家观察", exact: true }),
-    ).toBeVisible();
+    for(const label of ["返回首页","我先描述情况"])await click(p,label);
+    await p.getByLabel("描述症状").fill("今天发热，精神饮水尿量都正常，没有呼吸困难、发紫、抽搐或叫不醒，能喝水，精神正常，呼吸如常");
+    await click(p,"发送");
+    await click(p,"提交模拟数据");
+    await expect(p.getByRole("heading",{name:"居家观察",exact:true})).toBeVisible();
     await click(p, "返回首页");
     await click(p, "我先描述情况");
     await p.getByLabel("描述症状").fill("刚刚呼吸困难，嘴唇发紫");
@@ -84,7 +58,7 @@ test("访客退出、页面清除", async ({ page: p }) => {
   await click(p, "进入访客模式");
   await click(p, "我先描述情况");
   await click(p, "咳嗽");
-  await click(p, "有危险信号");
+  await click(p, "呼吸费力");
   await expect(p.getByRole("heading", { name: "紧急就医" })).toBeVisible();
   await click(p, "退出访客并清除");
   await expect(p.getByText("芽芽，你好")).toBeVisible();
@@ -110,10 +84,9 @@ test("独立模拟面板与断线", async ({ page: p }) => {
 test("动态抗原任务、适用限制与阴性报告", async ({ page: p }) => {
   await start(p);
   await click(p, "我先描述情况");
-  await p.getByLabel("描述症状").fill("昨天咳嗽，呼吸正常，同班接触甲流");
+  await p.getByLabel("描述症状").fill("昨天干咳，呼吸正常，同班接触甲流，精神好，没有发热");
   await click(p, "发送");
-  await click(p, "均无，能喝下");
-  for (const name of ["呼吸频率", "血氧饱和度", "甲流抗原"]) {
+  for (const name of ["甲流抗原"]) {
     await expect(p.getByRole("heading", { name, exact: true })).toBeVisible();
     if (name === "甲流抗原") {
       await expect(p.getByLabel("试剂名称")).toHaveValue(/Flowflex/);
@@ -151,15 +124,12 @@ test("手机端边测边问与临时缺设备", async ({ page: p }) => {
   await click(p, "我先描述情况");
   await p.getByLabel("描述症状").fill("发热伴咳嗽");
   await click(p, "发送");
-  await click(p, "均无，能喝下");
+  for(const label of ["呼吸如常","精神正常","能喝水","今天开始"])await click(p,label);
   await expect(
     p.getByRole("heading", { name: "体温", exact: true }),
   ).toBeVisible();
   await click(p, "提交模拟数据");
-  await click(p, "呼吸如常");
-  await click(p, "今天开始");
-  await click(p, "没有接触");
-  await click(p, "精神饮水尿量都正常");
+  await click(p, "干咳");
   await click(p, "暂缺此项，继续评估");
   await expect(p.getByRole("heading", { name: "血氧饱和度" })).toBeVisible();
   await p.getByLabel("描述症状").fill("现在晕倒了");
@@ -178,14 +148,15 @@ test("呼吸增快、家长体温与补问病程", async ({ page: p }) => {
   await expect(p.getByText(/家长报告.*体温.*36.6/)).toBeVisible();
   await p
     .getByLabel("描述症状")
-    .fill("没有呼吸困难、发紫、抽搐或叫不醒，能喝水");
+    .fill("没有呼吸困难、发紫、抽搐或叫不醒，能喝水，精神正常");
   await click(p, "发送");
-  await expect(p.getByText(/从什么时候开始/).last()).toBeVisible();
-  await click(p, "今天开始");
+
   for (const name of ["呼吸频率", "血氧饱和度"]) {
     await expect(p.getByRole("heading", { name, exact: true })).toBeVisible();
     await click(p, "提交模拟数据");
   }
+  await expect(p.getByText(/最早是什么时候开始/).last()).toBeVisible();
+  await click(p, "今天开始");
   await expect(p.getByRole("heading", { name: "建议就医" })).toBeVisible();
   await expect(p.getByText(/自述体温.*36.6/)).toBeVisible();
 });
@@ -197,4 +168,15 @@ test("专业模拟血压读数成对提交", async ({ page: p }) => {
   await expect(p.getByLabel("检测项目")).toHaveValue("diastolic");
   await click(p, "提交模拟数据");
   await expect(p.getByRole("heading", { name: "无法评估" })).toBeVisible();
+});
+
+test("体验中心创建合成档案，正常界面隐藏研发入口",async({page:p})=>{
+ await start(p);
+ await p.getByText(/合成病例体验中心/).click();
+ await click(p,"11 岁半 · 咳嗽");
+ await expect(p.getByRole("heading",{name:/安静休息/})).toBeVisible();
+ await expect(p.getByText(/功能受限/)).toBeVisible();
+ await expect(p.getByText(/研发核对/)).toHaveCount(0);
+ await click(p,"呼吸如常");
+ await expect(p.getByRole("button",{name:"呼吸如常"})).toHaveCount(0);
 });

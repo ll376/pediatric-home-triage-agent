@@ -35,3 +35,6 @@ FLU_TEXT|FLU|Interpretation of rapid influenza diagnostic test results|0|156|医
 CHECK|NG143|1.7.2–1.7.3|0|60|发热就医后|复诊 随访 康复 饮水 精神 夜间|发热儿童就医后居家照护需了解补液、夜间查看和脱水征象，若孩子较上次就诊更差或照护者更担忧，应再咨询医护人员。
 RELAPSE|RETURN|Emergency warning signs in children|0|156|呼吸道感染后复发|反复 康复 复发 发热 咳嗽 复诊|呼吸道疾病患儿发热或咳嗽先减轻，随后又出现或恶化，是需要立即求医的警示表现。
 RAPID|AIR|儿童肺炎体征答问|0|156|静息呼吸观察|呼吸变快 安静 静息 呼吸增快 气促|照护者观察到呼吸比平常明显加快，需及时就医，不能等待计时或额外的检测才求助。
+COUGH|COUGH|Assessment · History|0|156|儿童咳嗽访谈|咳嗽 咳 夜间 运动 咳痰 干咳 喂养 喘息|区分干咳和湿咳，了解持续时间、活动和夜间变化及是否与进食有关。仅用于访谈。
+PAIN|PAIN|Assessment · History and examination|0|156|急性腹痛访谈|肚子痛 腹痛 肚子疼 位置 排便 活动|核对疼痛部位、起始与移动变化，询问排便及排尿，留意孩子是否愿意活动。不能据此排除急症。
+FLUID|FLUID|Assessment · History|0|156|液体摄入和丢失|饮水 尿量 脱水 腹泻 呕吐 喝水|与平时比较液体摄入、排尿和近期丢失情况，单项回答不能确定脱水程度。

@@ -1,0 +1,1 @@
+{"gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 8188 MiB", "platform": "Windows", "python": "3.12.16", "versions": {"torch": null, "peft": null, "bitsandbytes": null, "transformers": null, "trl": null}, "original_weights": false, "splits": {"test": 1, "validation": 1, "train": 7}, "tasks": 9, "reviewed": 0, "training_executed": false}

@@ -30,6 +30,10 @@ playwright-report/
 *.csv
 .local/
 
-dist-v3/
+dist-v31/
 
 dist-v2/
+
+dist-v3/
+checkpoints/*
+!checkpoints/README.md

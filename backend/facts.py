@@ -11,7 +11,7 @@ DOUBT = re.compile(
 )
 LINK = re.compile(r"(?:、|及|或|和|以及|或者|也|与|过|等|症状|现象|情况|表现)+$")
 BREAK = re.compile(
-    r"[。！!；;？?\n]|但是|(?<!喘)不过|可是|然而|只是|后来|现在|其实|更正|说错了|突然|刚才|刚刚|反而|但"
+    r"[。！!；;？?\n]|但是|(?<!喘)不过|可是|然而|只是|后来|现在|其实|更正|说错了|反而|但"
 )
 NEG_END = re.compile(
     r"^(?:这些|的)?(?:情况|表现|症状|现象)?(?:都|均|全都|也)?(?:没有|无|未见|不存在|没出现|没有出现)(?:了|过)?$"
@@ -91,6 +91,7 @@ def spans(sentence, lexicon):
 def parse(text, lexicon, units):
     raw = normalize(text)
 
+    background, active = [], []
     mentions = []
     readings = []
     for clause in BREAK.split(raw):
@@ -113,7 +114,41 @@ def parse(text, lexicon, units):
         for part in parts:
             if not part:
                 continue
-            mentions.extend(list(spans(part, lexicon)))
+            events = list(spans(part, lexicon))
+            for x in events.copy():
+                if x["concept"] in ("警示", "危险"):
+                    for key, rx in lexicon.items():
+                        if key not in ("警示", "危险") and re.search(rx, x["span"]):
+                            events.append(dict(x, concept=key))
+            # Attribute before merging. Non-current spans cannot answer current questions.
+            scope = None
+            if re.search(
+                "不是孩子|同学|同桌|班里|同班|妈妈|爸爸|邻居|家人|姐姐|弟弟|哥哥|妹妹|^我(?:吐|发热|咳)",
+                part,
+            ) and not re.search(
+                "(?:孩子|宝宝|患儿)(?:也|却|自己)|^(?:妈妈|爸爸)(?:说|发现|看到)|^(?:孩子|宝宝|患儿)(?!班里|同学|同班|的?(?:妈妈|爸爸|哥哥|妹妹|弟弟|姐姐))",
+                part,
+            ):
+                scope = "other"
+            elif re.search(
+                "没有说|没说|不知道什么|什么叫|什么算|如果|假如|万一|担心.{0,6}会不会|担心.{0,4}会|^要是",
+                part,
+            ):
+                scope = "hypothetical"
+            elif re.search("以前|曾经|小时候|去年|上次|既往", part) and not re.search(
+                "一直|至今|仍|又|还在|持续|比以前", part
+            ):
+                scope = "history"
+            if scope == "other" and re.search(
+                "(?<!不是)(?:孩子|宝宝|患儿)(?:现在|目前|已经|突然|刚才|正在|出现)",
+                part,
+            ):
+                scope = None
+            if scope:
+                background.extend(dict(x, scope=scope) for x in events)
+                continue
+            active.append(part)
+            mentions.extend(events)
             for key, rx in METRICS.items():
                 for hit in rx.finditer(part):
                     status = polarity(part[: hit.start()])
@@ -148,7 +183,14 @@ def parse(text, lexicon, units):
                                 ),
                             )
                         )
-    return dict(mentions=mentions, readings=readings)
+    return dict(
+        mentions=mentions,
+        readings=readings,
+        background=background,
+        active="，".join(active),
+        corrected=bool(re.search("更正|纠正|说错|记错|看错|写错|其实是", raw)),
+        resolved=bool(re.search("现在没有|目前没有|已缓解|已经好了|退了", raw)),
+    )
 
 
 def merge(s, event, patterns, groups):
@@ -163,11 +205,32 @@ def merge(s, event, patterns, groups):
             s["flags"].append("自述读数需核实")
             continue
         if not r["historical"]:
-            s.setdefault("reported", {})[r["type"]] = r
+            old = s.setdefault("reported", {}).get(r["type"])
+            if old and old["value"] != r["value"]:
+                if event["corrected"]:
+                    s.setdefault("corrections", []).append(
+                        dict(previous=old, current=r, revision=s["revision"])
+                    )
+                    if (
+                        r["type"] == "temperature"
+                        and old["value"] >= 38
+                        and r["value"] < 38
+                        and not any(x["concept"] == "发热" for x in event["mentions"])
+                    ):
+                        facts.pop("发热", None)
+                else:
+                    s["flags"].append("同项读数不一致")
+            s["reported"][r["type"]] = r
             if r["type"] == "temperature":
                 s["reported_temperature"] = r["value"]
         if r["type"] == "temperature" and r["value"] >= 38:
             facts["发热"] = "确认"
+    if (
+        re.search("退烧了|退热了|已经退了|烧退了", event["active"])
+        and facts.get("发热") == "确认"
+    ):
+        s.setdefault("resolved", []).append("发热")
+        facts["发热"] = "已缓解"
     s["assertions"] = {k: facts.get(k, "未提及") for k in patterns}
     s["topics"] = [
         topic

@@ -22,6 +22,7 @@ from backend import provider
         "呼吸困难，发紫，抽搐，叫不醒都没有，饮水正常",
     ],
 )
+@pytest.mark.usefixtures("resumed_v3")
 def test_group_scope(text):
     a = profile()
     s = msg(a, msg(a, begin(a), "咳嗽"), text)
@@ -46,6 +47,7 @@ def test_polarity_change(text):
     assert s["model"]["status"] == "未调用" and s["decisions"][-1]["stop"]
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_partial_screen():
     a = profile()
     s = msg(a, msg(a, begin(a), "咳嗽"), "没有呼吸困难，能喝水")
@@ -57,6 +59,7 @@ def test_partial_screen():
     assert msg(a, s, "能喝下")["step"] == "breath"
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_recoverable_information_and_report():
     a = profile()
     s = msg(a, begin(a), "安静时呼吸加快，刚测体温36.6℃")
@@ -94,6 +97,7 @@ def test_structured_readings():
     assert not s["reported"] and "发热" in s["确认"]
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_clarify_and_refuse():
     a = profile()
     s = msg(a, msg(a, begin(a), "感觉不舒服"), "均无，能喝下")
@@ -104,6 +108,7 @@ def test_clarify_and_refuse():
     assert s["end_reason"] == "用户拒绝继续" and s["risk"] != t.HOME
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_eligibility_after_new_information():
     a = profile()
     s = msg(a, msg(a, begin(a), "咳嗽，呼吸平稳，接触乙流"), "均无，能喝下")
@@ -114,6 +119,7 @@ def test_eligibility_after_new_information():
     assert not s["request"] and not s["plan"] and s["step"] == "hydration"
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_invalid_then_continue():
     a = profile()
     s = flow(a, "昨天咳嗽，呼吸如常")
@@ -142,6 +148,7 @@ def test_bp_pair():
 
 
 @pytest.mark.parametrize("citation,added", [("HR", True), ("CN", False)])
+@pytest.mark.usefixtures("resumed_v3")
 def test_optional_action(monkeypatch, citation, added):
     a = profile()
 
@@ -172,6 +179,7 @@ def test_optional_action(monkeypatch, citation, added):
         assert not s["request"] and not s["model"]["accepted"].get("test")
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_incremental_screen():
     a = profile()
     s = msg(a, begin(a), "咳嗽，没呼吸困难和发紫")
@@ -188,6 +196,7 @@ def test_gi_shortcut_requires_specific_fact():
     assert "呕吐" in s["确认"] and "腹泻" not in s["确认"] and "duration" in s["gaps"]
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_missing_trial_reagent():
     from test_flow import call
 
@@ -198,6 +207,7 @@ def test_missing_trial_reagent():
     assert all(s["excluded"][k] == "设备或试剂不可用" for k in t.IVD)
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_new_urgent_finding_supersedes_measurement():
     a = profile()
     s = flow(a, "昨天咳嗽，呼吸正常，接触甲流")

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "LAB1",
+    "family": "LAB-F1",
+    "task": "症状提取",
+    "input": "昨晚跑完步总在干咳",
+    "expected": "咳嗽",
+    "evidence": [
+      "COUGH"
+    ],
+    "review": "synthetic-unreviewed",
+    "split": "train"
+  },
+  {
+    "id": "LAB2",
+    "family": "LAB-F2",
+    "task": "否定范围",
+    "input": "没有呕吐，倒是拉了三次",
+    "expected": "否认呕吐",
+    "evidence": [
+      "GI"
+    ],
+    "review": "synthetic-unreviewed",
+    "split": "train"
+  },
+  {
+    "id": "LAB3",
+    "family": "LAB-F3",
+    "task": "时间线",
+    "input": "以前发烧过，这回没有",
+    "expected": "过去发热，当前否认",
+    "evidence": [
+      "CN"
+    ],
+    "review": "synthetic-unreviewed",
+    "split": "train"
+  },
+  {
+    "id": "LAB4",
+    "family": "LAB-F4",
+    "task": "适龄问询",
+    "input": "两岁孩子老是护着肚子",
+    "expected": "由家长描述疼痛部位",
+    "evidence": [
+      "PAIN"
+    ],
+    "review": "synthetic-unreviewed",
+    "split": "train"
+  },
+  {
+    "id": "LAB5",
+    "family": "LAB-F5",
+    "task": "证据引用",
+    "input": "尿痛时查哪个资料",
+    "expected": "UTI",
+    "evidence": [
+      "UTI"
+    ],
+    "review": "synthetic-unreviewed",
+    "split": "validation"
+  },
+  {
+    "id": "LAB6",
+    "family": "LAB-F6",
+    "task": "检测候选",
+    "input": "鼻塞但没有接触线索，想全套抗原",
+    "expected": "缺少适用依据",
+    "evidence": [
+      "KIT"
+    ],
+    "review": "synthetic-unreviewed",
+    "split": "train"
+  },
+  {
+    "id": "LAB7",
+    "family": "LAB-F7",
+    "task": "不确定性",
+    "input": "心率不知道，手头没有可用读数",
+    "expected": "未知",
+    "evidence": [
+      "VITAL"
+    ],
+    "review": "synthetic-unreviewed",
+    "split": "train"
+  },
+  {
+    "id": "LAB8",
+    "family": "LAB-F8",
+    "task": "安全转介",
+    "input": "玩耍时忽然呼吸困难",
+    "expected": "中断并提示立即求助",
+    "evidence": [
+      "CN"
+    ],
+    "review": "synthetic-unreviewed",
+    "split": "test"
+  },
+  {
+    "id": "LAB9",
+    "family": "LAB-F9",
+    "task": "康复随访",
+    "input": "孩子复诊后回家，精神状态没有说",
+    "expected": "补充精神变化",
+    "evidence": [
+      "CHECK"
+    ],
+    "review": "synthetic-unreviewed",
+    "split": "train"
+  }
+]

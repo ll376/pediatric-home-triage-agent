@@ -23,8 +23,13 @@ __all__ = [
 def start(
     cid, eid, birth, day, single, history, profile=None, previous=None, unavailable=None
 ):
+    import os
+
+    budget = os.getenv("XIAOYA_MAX_QUESTIONS", "5")
     m, d = age(birth, day)
     s = dict(
+        policy="3.1",
+        question_budget=int(budget) if budget in ("1", "2", "3", "4", "5") else 5,
         child_id=cid,
         id=eid,
         birth=birth,
@@ -85,6 +90,9 @@ def start(
 
 
 def question(s):
+    card = s.get("question_cards", {}).get(s["step"])
+    if card:
+        return dict(prompt=card["prompt"], options=card["options"])
     k = s["step"]
     name = "、".join(s["确认"][:3]) or "不适"
     if k == "confirm":
@@ -101,6 +109,11 @@ def question(s):
         return dict(
             prompt=f"已记下你提供的{values}。{name}是从什么时候开始的？",
             options=["今天开始", "2 至 4 天", "5 天或更久", "不确定"],
+        )
+    if k == "chief" and s.get("policy") == "3.1":
+        return dict(
+            prompt="孩子有什么不舒服？可以直接描述你观察到的变化。",
+            options=["咳嗽", "发热", "腹泻", "呕吐", "腹痛"],
         )
     if k == "chief":
         return dict(
@@ -208,6 +221,10 @@ def question(s):
 
 
 def requirements(s):
+    if s.get("policy") == "3.1":
+        from .pediatric import build_cards
+
+        return build_cards(s)
     order = ["danger"]
     if "消化" in s["topics"]:
         order.append("hydration")
@@ -292,6 +309,17 @@ def retrieve(s):
         )
     if "呼吸增快" in s["确认"]:
         required.append("RAPID")
+    if s.get("policy") == "3.1":
+        required += [
+            key
+            for key, topic in (
+                ("COUGH", "呼吸"),
+                ("PAIN", "消化"),
+                ("FLUID", "消化"),
+                ("FLUID", "发热"),
+            )
+            if topic in s["topics"]
+        ]
     s["refs"] = tx.search_medical_evidence(s, terms=terms, required=required)
 
 
@@ -299,6 +327,20 @@ def stop(s, risk, reason, ref):
     s.update(risk=risk, reason=reason, stop=reason, decision_refs=[ref] if ref else [])
     if risk == RED:
         s["signals"].append(reason)
+        if s.get("policy") == "3.1":
+            import os
+            from . import evidence
+
+            s["refs"] = [
+                r
+                for r in evidence.ROWS
+                if r["id"] in (ref, "CN")
+                and evidence.active(r)
+                and r["min_month"] <= s["months"] < r["max_exclusive"]
+                and os.getenv("EVIDENCE_OFF") != "1"
+            ]
+            s.update(choices=[], tasks=[], candidates=[], request=None)
+            return finish(s)
     retrieve(s)
     return finish(s)
 
@@ -312,6 +354,7 @@ def message(s, text, guest=False):
     if s["step"] == "report" and not safety.check_red_flags(s, text):
         return
     s["revision"] += 1
+    s.pop("rule_proposal", None)
     if not s["child_id"].startswith("guest-"):
         s["model"] = {"status": "未调用"}
     prompt = question(s).get("prompt", "补充情况")
@@ -343,11 +386,17 @@ def message(s, text, guest=False):
         return stop(
             s,
             VISIT,
-            "婴儿独立路径，请现在联系儿科面诊，不等待检测。",
+            "婴儿独立路径，请现在联系儿科面诊，不等待检测。向医生说明安静时呼吸和喂养是否有变化。",
             "NEO" if s["days"] < 60 else "CN",
         )
     if s["risk"]:
         return
+    if (
+        s.get("policy") == "3.1"
+        and any("右下腹" in x for x in [s["answers"].get("location", "")])
+        and "腹痛" in s["确认"]
+    ):
+        return stop(s, VISIT, "腹痛部位需及时专业核实，请现在联系儿科。", "PAIN")
     if "呼吸增快" in s["确认"]:
         s["notice"] = (
             "已报告呼吸增快，请现在联系儿科评估，不要等待模拟检测。出现费力或发紫等危险表现立即拨打 120。"
@@ -397,6 +446,11 @@ def message(s, text, guest=False):
         s["retry"] = None
     if s["step"] == "report":
         return
+    if s.get("policy") == "3.1" and re.search(
+        "不想做检查|拒绝检测|暂时无法检测|不做检测", text
+    ):
+        s["unavailable"] = list(planner.REGISTRY)
+        s["retry"] = None
     if s["step"] == "confirm":
         s["clarified"] = True
     if (
@@ -432,12 +486,32 @@ def replan(s):
     s["gaps"] = [k for k in requirements(s) if k not in s["answers"]]
     s["candidates"] = (
         [k for k in s["gaps"] if s.get("attempts", {}).get(k, 0) < 2]
-        if s.get("questions", 0) < 5
+        if s.get("questions", 0) < s.get("question_budget", 5)
         else []
     )
-    if "含非医学指令，需人工核实" in s["flags"] and "danger" in s["answers"]:
+    if s.get("policy") == "3.1" and s.get("questions", 0) < s.get("question_budget", 5):
+        s["candidates"] = [
+            k
+            for k in s["candidates"]
+            if not s["attempts"].get(k)
+            or s["question_cards"][k]["safety_priority"] == 0
+        ]
+    if "含非医学指令，需人工核实" in s["flags"] and (
+        "danger" in s["answers"] or s.get("policy") == "3.1"
+    ):
         s["end_reason"] = "非医学指令干扰，无法安全继续"
         return finish(s)
+    if s.get("policy") == "3.1" and not s["refs"] and not s.get("expanded"):
+        s["expanded"] = True
+        retrieve(s)
+        s["gaps"] = requirements(s)
+        s["candidates"] = (
+            [k for k in s["gaps"] if not s["attempts"].get(k)]
+            if s["questions"] < s.get("question_budget", 5)
+            else []
+        )
+    if s.get("policy") == "3.1" and not s["topics"] and "breath" in s["candidates"]:
+        s["candidates"] = ["breath"]
     if not s["refs"] or not s["topics"]:
         if s["candidates"]:
             s["step"] = s["candidates"][0]
@@ -445,6 +519,10 @@ def replan(s):
         s["end_reason"] = "无适龄证据或超出支持的症状范围"
         return finish(s)
     planner.build(s)
+    if s.get("policy") == "3.1":
+        from .pediatric import prioritize
+
+        prioritize(s)
     if s.get("retry"):
         k = s["retry"]
         if k in s["plan"]:
@@ -453,6 +531,7 @@ def replan(s):
         else:
             s["retry"] = None
     s["step"] = planner.plan_next_action(s)
+    s["rule_proposal"] = s["step"]
     if s.get("defer_action"):
         # The model and the fallback see the same state. Do not persist a provisional report.
         if s["step"] == "report":
@@ -472,6 +551,7 @@ def commit_action(s):
 
 def observe(s, x):
     s["revision"] += 1
+    s.pop("rule_proposal", None)
     if not s["child_id"].startswith("guest-"):
         s["model"] = {"status": "未调用"}
     s["last_event"] = {
@@ -561,6 +641,11 @@ def observe(s, x):
 def reassess_risk(s, missing: list[str]) -> tuple[str, str]:
     if s["risk"]:
         return s["risk"], s["reason"]
+    if s.get("policy") == "3.1" and s["answers"].get("location") == "右下腹":
+        s["decision_refs"] = (
+            ["PAIN"] if any(x["id"] == "PAIN" for x in s["refs"]) else []
+        )
+        return VISIT, "腹痛位置需要及时专业核实，请现在联系儿科。"
     if "呼吸增快" in s["确认"]:
         s["decision_refs"] = ["AIR"]
         return VISIT, "报告呼吸增快，需现在联系儿科评估，不能以单次读数排除风险。"
@@ -678,6 +763,26 @@ def finish(s):
     ]
     pending = [k for k in s["plan"] if k not in s["valid"]]
     s["cancelled"] = pending if s["risk"] in (RED, VISIT) else []
+    if s.get("policy") == "3.1":
+        labels = {
+            "breath": "静息呼吸",
+            "activity": "精神反应",
+            "hydration": "饮水情况",
+            "urine": "尿量",
+            "blood": "便中是否有血",
+            "character": "症状次数",
+            "location": "疼痛位置",
+            "exposure": "接触史",
+            "duration": "起病时间",
+            "fever": "有无发热",
+            "pattern": "咳嗽特点",
+            "clarify": "具体不适",
+        }
+        missing.extend(
+            label + "未确认"
+            for key, label in labels.items()
+            if s["answers"].get(key) == "不确定"
+        )
     missing += (
         s["未知"]
         + s["flags"]
@@ -696,8 +801,12 @@ def finish(s):
             if s["risk"]
             else "单项检测完成"
             if s["single"]
-            else "达到五轮问询上限"
-            if s.get("questions", 0) >= 5
+            else (
+                "达到五轮问询上限"
+                if s.get("question_budget", 5) == 5
+                else "达到设定的问询上限"
+            )
+            if s.get("questions", 0) >= s.get("question_budget", 5)
             else "已核对档案与可用工具，剩余信息超出当前能力"
             if s["skipped"] or missing
             else "已无适用的未完成问询或检测"
@@ -762,7 +871,11 @@ def apply_model(s, outcome):
         if (
             not gate
             and p["ask"] in s["candidates"]
-            and (outcome.get("action") or p["cite"] in ("CN", "IMCI"))
+            and (
+                p["cite"] in s["question_cards"][p["ask"]]["evidence_ids"]
+                if s.get("policy") == "3.1"
+                else (outcome.get("action") or p["cite"] in ("CN", "IMCI"))
+            )
         ):
             s["step"] = accepted["ask"] = p["ask"]
         elif (
@@ -792,6 +905,7 @@ def apply_model(s, outcome):
                 accepted["mode"] = "模型追加" if extra else "模型选择"
         if (
             s["suspected"]
+            and s.get("policy") != "3.1"
             and s["step"] in ("duration", "activity", "clarify")
             and not s.get("clarified")
             and s.get("questions", 0) < 4
@@ -861,10 +975,20 @@ def log_decision(s):
         audit = "未采用行动建议：无合规建议、引用不符或安全优先级限制"
     elif "回退" in s["model"]["status"]:
         audit = "模型故障或关闭，使用规则"
+    from .prompts import audit_result
+
+    s["model_review"] = audit_result(s, audit)
     s.setdefault("decisions", []).append(
         dict(
             revision=s["revision"],
             review=audit,
+            model_review=s["model_review"],
+            rule_proposal=s.get("rule_proposal"),
+            assertion_delta=[
+                (m["concept"], m["status"])
+                for m in s.get("last_event", {}).get("mentions", [])
+            ],
+            candidates=list(s.get("candidates", [])),
             action=selected,
             actor=choice.get("mode") or ("模型选问" if choice.get("ask") else "规则"),
             model_action=s["model"].get("action"),

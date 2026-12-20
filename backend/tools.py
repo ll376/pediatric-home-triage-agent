@@ -80,8 +80,10 @@ def search_medical_evidence(s, terms: list[str], required: list[str]) -> list[di
         return []
 
     def applies(row):
-        return row["min_month"] <= s["months"] < row["max_exclusive"] and (
-            row["id"] != "NEO" or 0 <= s["days"] < 60
+        return (
+            evidence.active(row)
+            and row["min_month"] <= s["months"] < row["max_exclusive"]
+            and (row["id"] != "NEO" or 0 <= s["days"] < 60)
         )
 
     matched = {}

@@ -1,0 +1,30 @@
+48|孩子总是夜里干咳|COUGH
+92|运动后咳嗽有痰|COUGH
+109|咳嗽需要观察呼吸费力吗|AIR
+33|静息时呼吸变快|RAPID RATE
+105|腹痛的位置|PAIN
+55|腹泻伴呕吐|GI CG84
+71|拉肚子脱水时尿量和饮水|FLUID GI
+16|脱水时液体摄入和排尿|FLUID CG84
+26|拒奶和抽搐|IMCI CN
+0|新生儿喂养困难|NEO
+2|未满三个月发热|BABY F3
+4|婴儿体温|F6
+29|发热持续天数|F5
+42|发热伴心率异常|HR BP
+47|血压与心率|BP VITAL
+65|学龄心率|SCHOOL
+148|收缩压|SBP
+100|血氧和呼吸频率|SEPSIS AIR
+30|发热儿童夜间复诊|CHECK CARE
+114|甲流抗原阴性|FLU FLU_TEXT
+68|RSV抗原和核酸|RSV RSV_TEXT
+84|新冠抗原自测|IVDLIMIT KIT
+115|咽痛链球菌|GAS
+93|尿痛尿频|UTI URINE
+70|糖尿病血酮|DM
+52|发热伴免疫病史|AAP
+108|咳嗽康复后复发|RELAPSE RETURN_TEXT
+120|呼吸困难需要就医吗|CN AIR
+15|婴幼儿喘息与血氧|NG9
+37|试剂抗原四联适用年龄|KIT

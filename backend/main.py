@@ -48,7 +48,7 @@ async def lifespan(app):
 app = FastAPI(
     lifespan=lifespan,
     title="小芽 · 合成病例研究 API",
-    version="3.0.0-dev",
+    version="3.1.0-dev",
     description="仅用于合成病例。请求受保护资源时传入 X-Child-ID，访客另传 X-Guest-Token。",
 )
 app.add_middleware(
@@ -79,7 +79,8 @@ async def local(request: Request, call_next):
     # A link from a course handout may open a static page. Keep API requests same-origin.
     landing = (
         request.method == "GET"
-        and request.url.path in {"/", "/delivery.html", "/cases.html", "/docs"}
+        and request.url.path
+        in {"/", "/delivery.html", "/quality", "/cases.html", "/docs"}
         and request.headers.get("sec-fetch-mode") == "navigate"
         and request.headers.get("sec-fetch-dest") == "document"
     )
@@ -206,6 +207,7 @@ def status():
     clean()
     return {
         "mode": "仅合成病例",
+        "version": "3.1",
         "model": os.getenv("MODEL_NAME", "HuatuoGPT · 以 /model 实测为准"),
         "date": today(),
         "review": "未临床验证",
@@ -418,6 +420,48 @@ def change(auth, eid, action=None, obs=None):
                 cases = db.rows(c, "encounters", cid, eid)
                 require(cases)
                 s = cases[0]
+                if (
+                    action
+                    and s.get("policy") == "3.1"
+                    and not s["risk"]
+                    and not s.get("defer_action")
+                ):
+                    profile = child(c, cid)
+                    valid_birth(profile["birth"])
+                    m, d = t.age(profile["birth"], today())
+                    s.update(
+                        profile=profile,
+                        birth=profile["birth"],
+                        months=m,
+                        days=d,
+                        date=str(today()),
+                        age=f"{d} 天"
+                        if m < 1
+                        else f"{m} 个月"
+                        if m < 24
+                        else f"{m // 12} 岁 {m % 12} 个月",
+                        records={
+                            kind: [r["text"] for r in db.rows(c, kind, cid)]
+                            for kind in db.kinds[:4]
+                        },
+                    )
+                    prior = [
+                        x
+                        for x in db.rows(c, "health_episodes", cid)
+                        if x["id"] != eid and x.get("status") == "ARCHIVED"
+                    ]
+                    s["prior_topics"] = [
+                        p["title"][:40] for p in prior[-5:] if p.get("title")
+                    ]
+                    s["baseline"] = t.tx.get_health_baseline(
+                        s,
+                        previous=[
+                            x
+                            for x in db.rows(c, "observations", cid)
+                            if x.get("healthy_confirmed")
+                        ],
+                    )
+                    s["history"] = t.tx.get_health_history(s)
                 if obs:
                     require(
                         not db.rows(c, "observations", key=obs.observation_id),
@@ -453,9 +497,9 @@ def current(eid: str, auth=Auth):
 
 
 @app.get(api + "/knowledge")
-def knowledge(q: str = "呼吸", months: int = 36):
+def knowledge(q: str = "呼吸", months: int = 36, region: str = ""):
     require(0 <= months < 156 and 0 < len(q) <= 100, "月龄或检索词无效", 422)
-    hits = kb.search(q.split(), months)
+    hits = kb.search(q.split(), months, region=region or None)
     return dict(
         documents=len({x["doc"] for x in kb.ROWS}),
         chunks=len(kb.ROWS),
@@ -519,7 +563,13 @@ def send(eid: str, body: Msg, auth=Auth, key=Depends(provider.session)):
 def finish(eid: str, auth=Auth):
     def stop(s):
         require(
-            s["step"] == "measure" and (s["single"] or "danger" in s["answers"]),
+            s["step"] == "measure"
+            and (
+                s["single"]
+                or "danger" in s["answers"]
+                or s.get("policy") == "3.1"
+                and bool(s["turns"])
+            ),
             "尚未完成安全筛查",
             409,
         )
@@ -674,8 +724,48 @@ async def parse(request: Request, auth=Auth):
         raise HTTPException(422, "无法安全解析该文件")
 
 
+@app.get("/quality", include_in_schema=False)
+def quality_page():
+    from fastapi.responses import FileResponse
+
+    path = Path("reports/V31_QUALITY.html")
+    require(path.is_file(), "请先运行 Run-Evaluation.cmd")
+    return FileResponse(path)
+
+
+@app.get(api + "/dev/{eid}", include_in_schema=False)
+def inspect_event(
+    eid: str, request: Request, auth=Auth, x_dev_token: str = Header(default="")
+):
+    expected = os.getenv("XIAOYA_DEV_TOKEN", "")
+    require(
+        bool(request.client)
+        and request.client.host in ("127.0.0.1", "::1")
+        and len(expected) >= 24
+        and secrets.compare_digest(x_dev_token.encode(), expected.encode())
+        and not auth[0].startswith("guest-"),
+        "仅本机授权研发模式",
+        403,
+    )
+    s = change(auth, eid)
+    return dict(
+        episode=eid,
+        age=s["age"],
+        history=bool(s["history"]),
+        facts=s["facts"],
+        signals=s.get("safety_state", {}),
+        rules=s["signals"],
+        evidence=[x["id"] for x in s["refs"]],
+        gaps=s.get("question_cards", {}),
+        pending=s.get("choices", []),
+        excluded=s.get("excluded", {}),
+        review=s.get("model_review"),
+        steps=s.get("decisions", []),
+    )
+
+
 from .routes import register  # noqa: E402
 
 register(app, Auth, regular, lock, change, child, Body)
-if Path("dist-v3").is_dir():
-    app.mount("/", StaticFiles(directory="dist-v3", html=True), name="web")
+if Path("dist-v31").is_dir():
+    app.mount("/", StaticFiles(directory="dist-v31", html=True), name="web")

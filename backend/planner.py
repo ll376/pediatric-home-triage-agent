@@ -18,6 +18,11 @@ def register(code, name, en, device, sample, indication, refs, extension=False):
     ivd = code in IVD
     REGISTRY[code] = dict(
         test_id=code,
+        source="simulated",
+        real_home_enabled=False,
+        result_action="无效重核，阳性转介，阴性保留不确定性"
+        if ivd
+        else "先核对来源、质量和年龄，再重新规划",
         name=name,
         english=en,
         category="扩展评审" if extension else "抗原" if ivd else "生命体征",
@@ -45,6 +50,23 @@ def register(code, name, en, device, sample, indication, refs, extension=False):
         else "无传感器精度保证，不独立判断病情",
         repeat="禁用" if extension else "质量不明或无效最多重测一次，紧急时不重测",
         review="未专业审核",
+    )
+
+    spec = REGISTRY[code]
+    spec.update(
+        device_type=device,
+        sample_type=sample,
+        minimum_age_months=None if extension else 6 if ivd else 0,
+        maximum_age_months_exclusive=None if extension else 156,
+        indications=indication,
+        contraindications=spec["exclude"],
+        measurement_method="只接收模拟或转录结果，禁止家庭操作指导",
+        quality_requirements=spec["quality"],
+        result_validity="限当前事件有效质控结果，不作为跨事件有效期承诺",
+        repeat_conditions=spec["repeat"],
+        evidence_ids=refs,
+        regulatory_status="未核实中国家庭适用性",
+        home_use_status="禁用",
     )
 
 
@@ -182,7 +204,7 @@ def check_test_eligibility(s, test_id: str) -> str:
             return "年龄或说明书依据不足"
         if "呼吸" not in topics:
             return "缺少呼吸道症状"
-        if any(x in IVD for x in s["valid"]):
+        if s.get("prior_ivd") or any(x in IVD for x in s["valid"]):
             return "已有抗原线索，不重复安排"
         if not early(a.get("duration", "")):
             return "病程不明确或超出早期研究范围"
@@ -196,7 +218,13 @@ def check_test_eligibility(s, test_id: str) -> str:
     if k == "temperature" and (fever or s["facts"].get("发热") == "未知"):
         return ""
     if k in ("respiratory_rate", "spo2") and "呼吸" in topics:
-        if rapid or set(symptoms) & {"咳嗽", "喘息"} or s["history"] or fever:
+        if (
+            rapid
+            or "喘息" in symptoms
+            or s["history"]
+            or fever
+            or ("咳嗽" in symptoms and s.get("policy") != "3.1")
+        ):
             return ""
     if (
         k == "heart_rate"
@@ -311,6 +339,18 @@ def plan_next_action(s) -> str:
     if s.get("retry"):
         return "measure"
     pending = s["candidates"]
+    if (
+        s.get("policy") == "3.1"
+        and pending
+        and s["question_cards"][pending[0]]["safety_priority"] < 2
+    ):
+        return pending[0]
+    if (
+        s.get("policy") == "3.1"
+        and s["plan"]
+        and ("呼吸增快" in s["确认"] or s["plan"][0] in IVD)
+    ):
+        return "measure"
     if "danger" in pending:
         return "danger"
     if (

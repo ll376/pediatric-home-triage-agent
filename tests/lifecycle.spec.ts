@@ -6,7 +6,7 @@ const click = (p: Page, name: string) =>
     .first()
     .click({ timeout: 65000 });
 const init = async (p: Page) => {
-  await p.goto(process.env.LIVE_V3==="demo" ? "http://127.0.0.1:8773/" : live ? "http://127.0.0.1:8774/" : "/");
+  await p.goto(live ? "http://127.0.0.1:8775/" : "/");
   await expect(p.getByRole("button", { name: "我先描述情况" })).toBeEnabled({
     timeout: 30000,
   });
@@ -128,7 +128,7 @@ test("全周期 · 检测先行、抗原、就诊、医院核实、追踪、归�
   let s = await action("提交模拟数据");
   const eid = s.id;
   expect(s.valid.temperature).toBe(36.6);
-  await p.getByLabel("描述症状").fill("昨天开始咳嗽，呼吸正常，同班接触甲流");
+  await p.getByLabel("描述症状").fill("昨天开始咳嗽，同班接触甲流");
   s = await action("发送");
   for (let j = 0; j < 12 && !s.report; j++) {
     if (s.step === "measure") {
@@ -194,11 +194,7 @@ test("入口切换保留既往对话和检验结果", async ({ page: p }) => {
   await expect(p.getByText("咳嗽", { exact: true }).first()).toBeVisible();
   await click(p, "切换到检测");
   await click(p, "切换到描述");
-  await click(p, "均无，能喝下");
   await click(p, "呼吸如常");
-  await click(p, "今天开始");
-  await click(p, "没有接触");
-  await expect(p.getByLabel("检测项目")).toHaveValue("respiratory_rate");
-  await click(p, "提交模拟数据");
+  for(const label of ["精神正常","今天开始","没有发热","干咳"])await click(p,label);
   await expect(p.getByRole("heading", { name: "无法评估" })).toBeVisible();
 });

@@ -204,8 +204,10 @@ def action_details(s):
     )
     refs = [x["id"] for x in s["refs"]]
     cite = s["model"].get("proposal", {}).get("cite")
+    card = s.get("question_cards", {}).get(s["step"], {})
     basis = (
         s["decision_refs"]
+        or card.get("evidence_ids")
         or task.get("references")
         or ([cite] if cite in refs else refs[:2])
     )
@@ -214,7 +216,11 @@ def action_details(s):
         danger="危险表现与饮水能力",
         duration="起病时间",
         exposure="接触情况",
-        activity="精神和饮水",
+        activity="精神状态",
+        location="疼痛位置",
+        pattern="咳嗽特点",
+        urine="尿量",
+        blood="大便带血",
         character="症状变化",
         breath="静息呼吸",
         hydration="脱水相关表现",
@@ -226,7 +232,10 @@ def action_details(s):
     return dict(
         action=action,
         actor=a.get("mode") or ("模型选问" if a.get("ask") else "规则审核"),
-        reason=s["reason"] or task.get("why") or "需要核实" + purpose,
+        reason=s["reason"]
+        or task.get("why")
+        or card.get("purpose")
+        or "需要核实" + purpose,
         evidence=[x for x in basis if x in refs],
         missing=missing,
         benefit=task.get("next")

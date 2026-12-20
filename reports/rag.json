@@ -1,0 +1,634 @@
+{
+  "stats": {
+    "recall": 0.95,
+    "precision": 0.2867,
+    "rr": 0.9778,
+    "size": 30,
+    "coverage": 30,
+    "age_errors": 0,
+    "expired": 0,
+    "hits": 150,
+    "foreign": 100,
+    "docs": 22,
+    "chunks": 39,
+    "bge": true
+  },
+  "cases": [
+    {
+      "query": "孩子总是夜里干咳",
+      "age": 48,
+      "gold": [
+        "COUGH"
+      ],
+      "top": [
+        "COUGH",
+        "PAIN",
+        "CHECK",
+        "CN",
+        "AIR"
+      ],
+      "recall": 1.0,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 3
+    },
+    {
+      "query": "运动后咳嗽有痰",
+      "age": 92,
+      "gold": [
+        "COUGH"
+      ],
+      "top": [
+        "COUGH",
+        "RELAPSE",
+        "KIT",
+        "CN",
+        "PAIN"
+      ],
+      "recall": 1.0,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 4
+    },
+    {
+      "query": "咳嗽需要观察呼吸费力吗",
+      "age": 109,
+      "gold": [
+        "AIR"
+      ],
+      "top": [
+        "AIR",
+        "RAPID",
+        "CN",
+        "RELAPSE",
+        "KIT"
+      ],
+      "recall": 1.0,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 2
+    },
+    {
+      "query": "静息时呼吸变快",
+      "age": 33,
+      "gold": [
+        "RAPID",
+        "RATE"
+      ],
+      "top": [
+        "RAPID",
+        "CN",
+        "AIR",
+        "RATE",
+        "VITAL"
+      ],
+      "recall": 1.0,
+      "precision": 0.4,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 1
+    },
+    {
+      "query": "腹痛的位置",
+      "age": 105,
+      "gold": [
+        "PAIN"
+      ],
+      "top": [
+        "PAIN",
+        "GI",
+        "GAS",
+        "URINE",
+        "CN"
+      ],
+      "recall": 1.0,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 3
+    },
+    {
+      "query": "腹泻伴呕吐",
+      "age": 55,
+      "gold": [
+        "CG84",
+        "GI"
+      ],
+      "top": [
+        "GI",
+        "CG84",
+        "FLUID",
+        "CN",
+        "PAIN"
+      ],
+      "recall": 1.0,
+      "precision": 0.4,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 3
+    },
+    {
+      "query": "拉肚子脱水时尿量和饮水",
+      "age": 71,
+      "gold": [
+        "FLUID",
+        "GI"
+      ],
+      "top": [
+        "FLUID",
+        "GI",
+        "PAIN",
+        "CN",
+        "URINE"
+      ],
+      "recall": 1.0,
+      "precision": 0.4,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 3
+    },
+    {
+      "query": "脱水时液体摄入和排尿",
+      "age": 16,
+      "gold": [
+        "CG84",
+        "FLUID"
+      ],
+      "top": [
+        "FLUID",
+        "CARE",
+        "CG84",
+        "URINE",
+        "UTI"
+      ],
+      "recall": 1.0,
+      "precision": 0.4,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 5
+    },
+    {
+      "query": "拒奶和抽搐",
+      "age": 26,
+      "gold": [
+        "CN",
+        "IMCI"
+      ],
+      "top": [
+        "CN",
+        "URINE",
+        "DM",
+        "CG84",
+        "FLU"
+      ],
+      "recall": 0.5,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 4
+    },
+    {
+      "query": "新生儿喂养困难",
+      "age": 0,
+      "gold": [
+        "NEO"
+      ],
+      "top": [
+        "NEO",
+        "CN",
+        "BABY",
+        "VITAL",
+        "CARE"
+      ],
+      "recall": 1.0,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 2
+    },
+    {
+      "query": "未满三个月发热",
+      "age": 2,
+      "gold": [
+        "BABY",
+        "F3"
+      ],
+      "top": [
+        "BABY",
+        "F3",
+        "UTI",
+        "CN",
+        "CARE"
+      ],
+      "recall": 1.0,
+      "precision": 0.4,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 3
+    },
+    {
+      "query": "婴儿体温",
+      "age": 4,
+      "gold": [
+        "F6"
+      ],
+      "top": [
+        "F6",
+        "NG143",
+        "CN",
+        "DM",
+        "VITAL"
+      ],
+      "recall": 1.0,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 4
+    },
+    {
+      "query": "发热持续天数",
+      "age": 29,
+      "gold": [
+        "F5"
+      ],
+      "top": [
+        "F5",
+        "CN",
+        "UTI",
+        "CARE",
+        "FLU"
+      ],
+      "recall": 1.0,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 4
+    },
+    {
+      "query": "发热伴心率异常",
+      "age": 42,
+      "gold": [
+        "BP",
+        "HR"
+      ],
+      "top": [
+        "BP",
+        "CN",
+        "LUNG",
+        "AAP",
+        "UTI"
+      ],
+      "recall": 0.5,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 4
+    },
+    {
+      "query": "血压与心率",
+      "age": 47,
+      "gold": [
+        "BP",
+        "VITAL"
+      ],
+      "top": [
+        "BP",
+        "VITAL",
+        "SEPSIS",
+        "CN",
+        "NG143"
+      ],
+      "recall": 1.0,
+      "precision": 0.4,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 4
+    },
+    {
+      "query": "学龄心率",
+      "age": 65,
+      "gold": [
+        "SCHOOL"
+      ],
+      "top": [
+        "SCHOOL",
+        "VITAL",
+        "SEPSIS",
+        "CN",
+        "GAS"
+      ],
+      "recall": 1.0,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 4
+    },
+    {
+      "query": "收缩压",
+      "age": 148,
+      "gold": [
+        "SBP"
+      ],
+      "top": [
+        "SBP",
+        "CN",
+        "VITAL",
+        "SEPSIS",
+        "URINE"
+      ],
+      "recall": 1.0,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 4
+    },
+    {
+      "query": "血氧和呼吸频率",
+      "age": 100,
+      "gold": [
+        "AIR",
+        "SEPSIS"
+      ],
+      "top": [
+        "AIR",
+        "VITAL",
+        "SEPSIS",
+        "SCHOOL",
+        "CN"
+      ],
+      "recall": 1.0,
+      "precision": 0.4,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 3
+    },
+    {
+      "query": "发热儿童夜间复诊",
+      "age": 30,
+      "gold": [
+        "CARE",
+        "CHECK"
+      ],
+      "top": [
+        "CHECK",
+        "BP",
+        "RELAPSE",
+        "CARE",
+        "CN"
+      ],
+      "recall": 1.0,
+      "precision": 0.4,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 4
+    },
+    {
+      "query": "甲流抗原阴性",
+      "age": 114,
+      "gold": [
+        "FLU",
+        "FLU_TEXT"
+      ],
+      "top": [
+        "FLU",
+        "KIT",
+        "IVDLIMIT",
+        "RSV",
+        "CN"
+      ],
+      "recall": 0.5,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 3
+    },
+    {
+      "query": "RSV抗原和核酸",
+      "age": 68,
+      "gold": [
+        "RSV",
+        "RSV_TEXT"
+      ],
+      "top": [
+        "RSV",
+        "KIT",
+        "IVDLIMIT",
+        "RSV_TEXT",
+        "FLU"
+      ],
+      "recall": 1.0,
+      "precision": 0.4,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 4
+    },
+    {
+      "query": "新冠抗原自测",
+      "age": 84,
+      "gold": [
+        "IVDLIMIT",
+        "KIT"
+      ],
+      "top": [
+        "IVDLIMIT",
+        "KIT",
+        "RSV",
+        "FLU",
+        "CN"
+      ],
+      "recall": 1.0,
+      "precision": 0.4,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 3
+    },
+    {
+      "query": "咽痛链球菌",
+      "age": 115,
+      "gold": [
+        "GAS"
+      ],
+      "top": [
+        "GAS",
+        "GI",
+        "UTI",
+        "CN",
+        "URINE"
+      ],
+      "recall": 1.0,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 3
+    },
+    {
+      "query": "尿痛尿频",
+      "age": 93,
+      "gold": [
+        "URINE",
+        "UTI"
+      ],
+      "top": [
+        "UTI",
+        "URINE",
+        "CN",
+        "PAIN",
+        "DM"
+      ],
+      "recall": 1.0,
+      "precision": 0.4,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 4
+    },
+    {
+      "query": "糖尿病血酮",
+      "age": 70,
+      "gold": [
+        "DM"
+      ],
+      "top": [
+        "DM",
+        "CN",
+        "UTI",
+        "URINE",
+        "GAS"
+      ],
+      "recall": 1.0,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 4
+    },
+    {
+      "query": "发热伴免疫病史",
+      "age": 52,
+      "gold": [
+        "AAP"
+      ],
+      "top": [
+        "AAP",
+        "LUNG",
+        "F5",
+        "CARE",
+        "CN"
+      ],
+      "recall": 1.0,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 4
+    },
+    {
+      "query": "咳嗽康复后复发",
+      "age": 108,
+      "gold": [
+        "RELAPSE",
+        "RETURN_TEXT"
+      ],
+      "top": [
+        "RELAPSE",
+        "RETURN_TEXT",
+        "AIR",
+        "CN",
+        "KIT"
+      ],
+      "recall": 1.0,
+      "precision": 0.4,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 3
+    },
+    {
+      "query": "呼吸困难需要就医吗",
+      "age": 120,
+      "gold": [
+        "AIR",
+        "CN"
+      ],
+      "top": [
+        "CN",
+        "AIR",
+        "RAPID",
+        "GAS",
+        "URINE"
+      ],
+      "recall": 1.0,
+      "precision": 0.4,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 2
+    },
+    {
+      "query": "婴幼儿喘息与血氧",
+      "age": 15,
+      "gold": [
+        "NG9"
+      ],
+      "top": [
+        "NG9",
+        "SEPSIS",
+        "RSV",
+        "AIR",
+        "CN"
+      ],
+      "recall": 1.0,
+      "precision": 0.2,
+      "rr": 1.0,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 3
+    },
+    {
+      "query": "试剂抗原四联适用年龄",
+      "age": 37,
+      "gold": [
+        "KIT"
+      ],
+      "top": [
+        "IVDLIMIT",
+        "RSV",
+        "KIT",
+        "FLU",
+        "CN"
+      ],
+      "recall": 1.0,
+      "precision": 0.2,
+      "rr": 0.3333333333333333,
+      "age_errors": 0,
+      "expired": 0,
+      "foreign": 3
+    }
+  ]
+}

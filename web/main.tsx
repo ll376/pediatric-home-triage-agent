@@ -138,6 +138,15 @@ function Readings({ items }: { items: Row[] }) {
     </>
   );
 }
+function Inspector({child,episode,rev}:{child:string;episode:string;rev:number}){
+ const [data,update]=useState("");
+ const token=React.useRef<HTMLInputElement>(null);
+ useEffect(()=>update(""),[rev]);
+ return <details className="box"><summary>研发核对 · 本机授权</summary>
+ <input ref={token} type="password" placeholder="本机研发口令" autoComplete="off"/>
+ <button onClick={async()=>{const r=await fetch("/api/v1/dev/"+episode,{headers:{"X-Child-ID":child,"X-Dev-Token":token.current?.value||""},cache:"no-store"}); update(r.ok?JSON.stringify(await r.json(),null,2):"未启用或无权限")}}>查看当前决策</button>
+ <pre style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{data}</pre></details>
+}
 function App() {
   const latest = React.useRef<Record<string, number>>({});
   const [page, go] = useState("首页"),
@@ -453,6 +462,19 @@ function App() {
       panel,
     );
   }
+  async function tryCase(m:number,text:string,unavailable:string[]){
+    const current=new Date();
+    const day=Math.min(current.getDate(),new Date(current.getFullYear(),current.getMonth()-m+1,0).getDate())
+    const birth=dt(new Date(current.getFullYear(),current.getMonth()-m,day,12)).slice(0,10);
+    const child=await api("/children",{birth,nickname:"体验"+(m<12?m+"月":Math.floor(m/12)+"岁"),synthetic:true});
+    await load(child.id);
+    const session=await api("/encounters",{unavailable},"POST",child);
+    const result=await api("/encounters/"+session.id+"/messages",{text},"POST",child);
+    set(result);say("");
+    if(result.report){show({...result.report,id:session.id});go("报告详情");}
+    else {if(result.plan?.length)changeType(result.plan[0]);go("预检中")}
+    history(await api("/children/"+child.id,undefined,"GET",child));
+  }
   const send = (text: string) =>
     run(async () =>
       accept(await api("/encounters/" + state.id + "/messages", { text })),
@@ -664,7 +686,7 @@ function App() {
             </button>
           )}
           <button
-            hidden={!state.single && !state.answers?.danger}
+            hidden={!state.single && !state.answers?.danger && !(state.policy==="3.1"&&state.turns.length)}
             disabled={busy}
             type="button"
             onClick={() =>
@@ -969,6 +991,19 @@ function App() {
                 </div>
                 <Sprout />
               </section>
+              {!guest && <details className="box">
+                <summary style={{cursor:"pointer"}}>合成病例体验中心　·　小芽 3.1</summary>
+                <p>选择一个起点，会新建独立的合成档案，发送首句并实时评估。请勿输入真实儿童信息。</p>
+                <div className="buttons">{([
+                  ["11 岁半 · 咳嗽",138,"孩子最近一直咳嗽",[]],
+                  ["9 岁 · 腹痛",108,"今天一直肚子疼",[]],
+                  ["7 岁 · 腹泻",84,"拉肚子三次，没有呕吐",[]],
+                  ["4 岁 · 已测温",48,"昨天咳嗽，呼吸正常，体温36.6℃，同班接触甲流",[]],
+                  ["5 岁 · 暂缺血氧仪",60,"孩子安静时呼吸增快",["spo2"]],
+                  ["8 个月 · 婴儿观察",8,"宝宝今天开始咳嗽",[]]
+                ] as [string,number,string,string[]][]).map(([title,m,text,u])=><button key={title} disabled={busy} onClick={()=>run(()=>tryCase(m,text,u))}>{title}</button>)}</div>
+                <p>{busy?"正在创建合成档案并核对本轮信息…":<a href="/quality" target="_blank" rel="noreferrer">查看质量报告与历史回放 ↗</a>}</p>
+              </details>}
               {who.id && (
                 <div className="between entryExtras">
                   <small>
@@ -1163,8 +1198,8 @@ function App() {
                       ? "等待检测"
                       : state.turns.length
                         ? "问询 " +
-                          Math.min((state.questions ?? 0) + 1, 5) +
-                          " / 5"
+                          Math.min((state.questions ?? 0) + 1, state.question_budget ?? 5) +
+                          " / " + (state.question_budget ?? 5)
                         : "描述不适"}
                   </small>
                 </div>
@@ -1197,7 +1232,7 @@ function App() {
                   {busy
                     ? "正在核对本轮信息…"
                     : "模型 · " +
-                      state.model.status +
+                      (state.model.failure?"功能受限 · "+state.model.status:state.model.status) +
                       " " +
                       (state.model.model || "")}
                 </small>
@@ -1242,6 +1277,7 @@ function App() {
               {state.step === "measure" && meter}
             </>
           )}
+          {!guest && state.id && ["预检中","报告详情"].includes(page) && location.search==="?dev=1" && <Inspector key={state.id} child={who.id} episode={state.id} rev={state.revision}/>}
           {page === "模拟面板" && (
             <>
               {danger}
@@ -1463,7 +1499,7 @@ function App() {
                 )}
                 {state.report === report && (
                   <small>
-                    模型 · {state.model.status} {state.model.model}{" "}
+                    模型 · {state.model.failure?"功能受限 · ":""}{state.model.status} {state.model.model}{" "}
                     {state.model.ms != null && state.model.ms + " ms"}
                   </small>
                 )}

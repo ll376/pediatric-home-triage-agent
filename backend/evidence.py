@@ -92,6 +92,45 @@ DOC["RETURN"] = (
 )
 
 
+for code, title, slug in [
+    ("COUGH", "Cough", "cough"),
+    ("PAIN", "Abdominal pain - acute", "Abdominal_pain_-_acute"),
+    ("FLUID", "Dehydration", "Dehydration"),
+]:
+    DOC[code] = (
+        "RCH Melbourne · " + title,
+        "网页核对 2026-12-20",
+        "澳大利亚",
+        "https://www.rch.org.au/clinicalguide/guideline_index/" + slug + "/",
+    )
+
+COLLECTIONS = dict(
+    A="IMCI CN",
+    B="NEO BABY VITAL",
+    C="AIR RAPID COUGH LUNG",
+    D="NG143 AAP F5",
+    E="GI CG84 PAIN",
+    F="FLUID CG84",
+    G="CN IMCI SEPSIS",
+    H="HR RATE VITAL BP",
+    I="KIT BP NG143",
+    J="KIT FLU_TEXT RSV_TEXT",
+    K="CN AAP",
+    L="CHECK",
+    M="RELAPSE RETURN_TEXT CARE",
+    N="AAP COUGH",
+    O="CARE FLUID",
+)
+
+
+def active(r):
+    from datetime import date
+
+    return r.get("effective_status", "active") == "active" and (
+        not r.get("expires") or r["expires"] >= date.today().isoformat()
+    )
+
+
 def sections(text, limit=160):
     """Parse reviewed sections only. Split at sentence boundaries, retaining section metadata."""
     for line in text.splitlines():
@@ -112,7 +151,7 @@ def sections(text, limit=160):
             part += sentence
         pieces.append(part)
         for index, value in enumerate(pieces):
-            key = code if not index else f"{code}_{index+1}"
+            key = code if not index else f"{code}_{index + 1}"
             yield key, *metadata, value, code.endswith("_TEXT")
 
 
@@ -128,6 +167,12 @@ def catalog():
         rows.append(
             dict(
                 id=code,
+                collections=[k for k, vv in COLLECTIONS.items() if code in vv.split()]
+                or ["A"],
+                effective_status="active",
+                expires=None,
+                page=None,
+                level="未分级",
                 doc=doc,
                 title=title,
                 version=v,
@@ -151,7 +196,9 @@ def catalog():
                 if " · " in title
                 else ("国家卫健委" if doc == "GI" else title),
                 published=v if "核对" not in v else "原发布日期未核实",
-                updated="2026-12-18"
+                updated="2026-12-20"
+                if code in ("PAIN", "FLUID", "COUGH")
+                else "2026-12-18"
                 if code in ("RETURN_TEXT", "FLU_TEXT", "CHECK", "RELAPSE", "RAPID")
                 else "2026-12-16",
                 digest=hashlib.sha256(body.encode("utf8")).hexdigest()[:16],
@@ -198,7 +245,7 @@ def build():
 build()
 
 
-def search(tags, months):
+def search(tags, months, *, region=None, days=None):
     if os.getenv("EVIDENCE_OFF") == "1":
         return []
     q = vector(" ".join(tags or ["危险"])[:200])
@@ -219,7 +266,13 @@ def search(tags, months):
             scored = []
             for k, v in c.execute("select code,vec from chunks"):
                 r = BY_ID[k]
-                if not r["min_month"] <= months < r["max_exclusive"]:
+                if not active(r) or not r["min_month"] <= months < r["max_exclusive"]:
+                    continue
+                if region and r["region"] not in (region, "全球"):
+                    continue
+                if k == "NEO" and (
+                    days is not None and days >= 60 or days is None and months >= 2
+                ):
                     continue
                 vec = json.loads(v)
                 score = sum(x * vec.get(w, 0) for w, x in q.items()) + 0.15 * kw.get(
@@ -233,7 +286,13 @@ def search(tags, months):
                             r,
                             semantic=dense,
                             lexical=round(score, 5),
-                            score=round(score + len(exact) + 0.85 * dense, 4),
+                            score=round(
+                                score
+                                + len(exact)
+                                + 0.85 * dense
+                                + (0.03 if r["region"] == "中国大陆" else 0),
+                                4,
+                            ),
                         )
                     )
             return sorted(scored, key=lambda r: -r["score"])[:16]

@@ -1,4 +1,4 @@
-"""One-way SQLite snapshot. Never alter the V2 database, or replace an existing V3."""
+"""One-way SQLite snapshot. Never alter a source database, or replace an existing V3.1."""
 
 import os
 import sqlite3
@@ -8,8 +8,10 @@ from pathlib import Path
 def migrate():
     root = Path(".runtime")
     root.mkdir(exist_ok=True)
-    old = root / "xiaoya-v2.db"
-    target = Path(os.getenv("TRIAGE_DB", root / "xiaoya-v3.db"))
+    old = root / "xiaoya-v3.db"
+    if not old.exists():
+        old = root / "xiaoya-v2.db"
+    target = Path(os.getenv("TRIAGE_DB", root / "xiaoya-v31.db"))
     if target.resolve() == old.resolve():
         raise ValueError("Use a new V3 target")
     if not target.exists() and old.exists() and not os.getenv("TRIAGE_DB"):
@@ -35,7 +37,7 @@ def migrate():
     storage.upgrade()
     with storage.engine.connect() as c:
         print(
-            "V3 DB",
+            "V3.1 DB",
             c.exec_driver_sql("pragma quick_check").scalar(),
             len(storage.tables),
             "tables",

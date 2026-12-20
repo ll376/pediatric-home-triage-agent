@@ -1,0 +1,1595 @@
+{
+  "documents": {
+    "CN": {
+      "document_id": "CN",
+      "title": "国家卫健委 · 孩子出现这些症状要及时就诊！",
+      "source_url": "https://www.nhc.gov.cn/xcs/kpzs/202002/a4be2cea034b4e1c8e2a1b8b337ad6d8.shtml",
+      "organization": "国家卫健委",
+      "country": "中国大陆",
+      "publication_date": "2020-02",
+      "updated_date": "源站变更未持续监控",
+      "version": "2020-02",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "disease_category": [
+        "家庭观察",
+        "家庭观察"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "CN",
+        "BABY"
+      ],
+      "content_hash": "ad1f2ca1bf1fbd90c0107f8449e2758c438eb1eb14e9b3b9c66964f8f7c6fef7"
+    },
+    "YI": {
+      "document_id": "YI",
+      "title": "WHO · Serious bacterial infections in infants 0–59 days",
+      "source_url": "https://www.who.int/publications/i/item/9789240102903/",
+      "organization": "WHO",
+      "country": "全球",
+      "publication_date": "2024",
+      "updated_date": "源站变更未持续监控",
+      "version": "2024",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          3
+        ]
+      ],
+      "disease_category": [
+        "基层转诊"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "NEO"
+      ],
+      "content_hash": "817081feb256cb38004ba3bea31fccc02d57c623fde4910c6c6079dd34bfcfda"
+    },
+    "AIR": {
+      "document_id": "AIR",
+      "title": "国家卫健委 · 2026 年 1 月 13 日新闻发布会",
+      "source_url": "https://www.nhc.gov.cn/xcs/c100122/202601/b805b5cc607941f1a4445a8b297bf4e9.shtml",
+      "organization": "国家卫健委",
+      "country": "中国大陆",
+      "publication_date": "2026-01-13",
+      "updated_date": "源站变更未持续监控",
+      "version": "2026-01-13",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ],
+        [
+          0,
+          60
+        ],
+        [
+          0,
+          156
+        ]
+      ],
+      "disease_category": [
+        "家庭观察",
+        "家庭观察",
+        "静息呼吸观察"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "AIR",
+        "RATE",
+        "RAPID"
+      ],
+      "content_hash": "5fc5e848ccab9a81860294018e34e0e9ac5eb0ee4fe8ee6759fce8cdec252c31"
+    },
+    "GI": {
+      "document_id": "GI",
+      "title": "儿童急性感染性腹泻病诊疗规范",
+      "source_url": "https://www.nhc.gov.cn/cms-search/downFiles/67400070881e472c91e8abb995795b5d.pdf",
+      "organization": "国家卫健委",
+      "country": "中国大陆",
+      "publication_date": "2020",
+      "updated_date": "源站变更未持续监控",
+      "version": "2020",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ]
+      ],
+      "disease_category": [
+        "儿科门诊"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "GI"
+      ],
+      "content_hash": "c9c1519176ccace5bea7043edf6593f6eb8a4bede417bad32600fa1bfb164740"
+    },
+    "IMCI": {
+      "document_id": "IMCI",
+      "title": "WHO · IMCI Chart Booklet",
+      "source_url": "https://cdn.who.int/media/docs/default-source/mca-documents/child/imci-integrated-management-of-childhood-illness/imci-in-service-training/imci-chart-booklet.pdf",
+      "organization": "WHO",
+      "country": "全球",
+      "publication_date": "2014",
+      "updated_date": "源站变更未持续监控",
+      "version": "2014",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          2,
+          60
+        ]
+      ],
+      "disease_category": [
+        "基层转诊"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "IMCI"
+      ],
+      "content_hash": "01dcba49ceabbafbaca70880f878988b4a059366b4698f8695303c0cb060e246"
+    },
+    "NG143": {
+      "document_id": "NG143",
+      "title": "NICE · Fever in under 5s",
+      "source_url": "https://www.nice.org.uk/guidance/ng143/chapter/Recommendations",
+      "organization": "NICE",
+      "country": "英国",
+      "publication_date": "2019 / 2021",
+      "updated_date": "源站变更未持续监控",
+      "version": "2019 / 2021",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          60
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          0,
+          60
+        ],
+        [
+          0,
+          60
+        ],
+        [
+          0,
+          60
+        ],
+        [
+          0,
+          60
+        ],
+        [
+          0,
+          60
+        ],
+        [
+          0,
+          60
+        ]
+      ],
+      "disease_category": [
+        "基层医疗",
+        "急诊评估",
+        "基层医疗",
+        "儿科门诊",
+        "基层医疗",
+        "基层医疗",
+        "儿科门诊",
+        "家庭观察",
+        "发热就医后"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "NG143",
+        "F3",
+        "F6",
+        "F5",
+        "HR",
+        "BP",
+        "LUNG",
+        "CARE",
+        "CHECK"
+      ],
+      "content_hash": "51a2594b24c3484db7f279875929aa0cf63c3a49f4c6349bb8e77716a2f6cbf4"
+    },
+    "NG9": {
+      "document_id": "NG9",
+      "title": "NICE · Bronchiolitis in children",
+      "source_url": "https://www.nice.org.uk/guidance/ng9/chapter/Recommendations",
+      "organization": "NICE",
+      "country": "英国",
+      "publication_date": "2015 / 2021",
+      "updated_date": "源站变更未持续监控",
+      "version": "2015 / 2021",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          24
+        ]
+      ],
+      "disease_category": [
+        "急诊转诊"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "NG9"
+      ],
+      "content_hash": "149f6026fc27abb488c6a5ed03f1a553742b0a8fafe771cb6093711cf0ee29e5"
+    },
+    "CG84": {
+      "document_id": "CG84",
+      "title": "NICE · Diarrhoea and vomiting",
+      "source_url": "https://www.nice.org.uk/guidance/cg84/chapter/Recommendations",
+      "organization": "NICE",
+      "country": "英国",
+      "publication_date": "2009",
+      "updated_date": "源站变更未持续监控",
+      "version": "2009",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          60
+        ]
+      ],
+      "disease_category": [
+        "家庭观察"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "CG84"
+      ],
+      "content_hash": "7a88e431dc1e3d07e7fbdfe067b3f14a9da40febd8094286997b8dd27633cc0d"
+    },
+    "UTI": {
+      "document_id": "UTI",
+      "title": "NICE NG224 · Urinary tract infection in under 16s",
+      "source_url": "https://www.nice.org.uk/guidance/ng224/chapter/Recommendations",
+      "organization": "NICE NG224",
+      "country": "英国",
+      "publication_date": "2022",
+      "updated_date": "源站变更未持续监控",
+      "version": "2022",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ],
+        [
+          3,
+          156
+        ]
+      ],
+      "disease_category": [
+        "儿科门诊",
+        "医院检验"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "UTI",
+        "URINE"
+      ],
+      "content_hash": "17a6b9cc2a1b19fd717f81b23c3b10be31de9c350c937379a586d0a5b5f399e7"
+    },
+    "PED": {
+      "document_id": "PED",
+      "title": "Fleming 等 · 儿童心率和呼吸频率系统综述",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3789232/",
+      "organization": "Fleming 等",
+      "country": "多地区",
+      "publication_date": "2011",
+      "updated_date": "源站变更未持续监控",
+      "version": "2011",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ]
+      ],
+      "disease_category": [
+        "研究参考"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "VITAL"
+      ],
+      "content_hash": "71c3d9d62b9c0e8198d3f5e92e51f72c6260bed5ea5c6bd37f45e378009b0ab9"
+    },
+    "SEP": {
+      "document_id": "SEP",
+      "title": "NICE NG254 · Suspected sepsis in under 16s",
+      "source_url": "https://www.nice.org.uk/guidance/ng254/chapter/Evaluating-risk-level",
+      "organization": "NICE NG254",
+      "country": "英国",
+      "publication_date": "2025",
+      "updated_date": "源站变更未持续监控",
+      "version": "2025",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ],
+        [
+          144,
+          156
+        ],
+        [
+          60,
+          144
+        ]
+      ],
+      "disease_category": [
+        "医院急诊",
+        "医院急诊",
+        "疑似脓毒症专业评估"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "SEPSIS",
+        "SBP",
+        "SCHOOL"
+      ],
+      "content_hash": "4513bbfb3382451803d0afe81680f969904e0260a92e222991f1dedf77658b48"
+    },
+    "KIT": {
+      "document_id": "KIT",
+      "title": "FDA K251749 · Flowflex Plus RSV + Flu A/B + COVID Home Test",
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251749.pdf",
+      "organization": "FDA K251749",
+      "country": "美国",
+      "publication_date": "K251749 / 2025",
+      "updated_date": "源站变更未持续监控",
+      "version": "K251749 / 2025",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          6,
+          156
+        ]
+      ],
+      "disease_category": [
+        "境外产品研究模拟"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "KIT"
+      ],
+      "content_hash": "b0ec8a0b0c308c01a613b0267cd17db64e12c83d858ca3a1a17e46136a335603"
+    },
+    "FLU": {
+      "document_id": "FLU",
+      "title": "CDC · Rapid Influenza Diagnostic Tests",
+      "source_url": "https://www.cdc.gov/flu/hcp/testing-methods/clinician_guidance_ridt.html",
+      "organization": "CDC",
+      "country": "美国",
+      "publication_date": "原发布日期未核实",
+      "updated_date": "源站变更未持续监控",
+      "version": "网页核对 2026-12-16",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ],
+        [
+          0,
+          156
+        ]
+      ],
+      "disease_category": [
+        "医院检验",
+        "医疗机构检测"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "FLU",
+        "FLU_TEXT"
+      ],
+      "content_hash": "a9ddf1591bb5dc9bc1668a55c8a17734d2495a5cc49b255baa730058449165bf"
+    },
+    "RSV": {
+      "document_id": "RSV",
+      "title": "CDC · Diagnostic Testing for RSV",
+      "source_url": "https://www.cdc.gov/rsv/hcp/clinical-overview/diagnostic-testing.html",
+      "organization": "CDC",
+      "country": "美国",
+      "publication_date": "原发布日期未核实",
+      "updated_date": "源站变更未持续监控",
+      "version": "网页核对 2026-12-16",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ],
+        [
+          0,
+          156
+        ]
+      ],
+      "disease_category": [
+        "医院检验",
+        "医院检验"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "RSV",
+        "RSV_TEXT"
+      ],
+      "content_hash": "516c1fab3c6960a34b1490558d7fd1c4e3a264c781e209bb17be05557cad4b09"
+    },
+    "GAS": {
+      "document_id": "GAS",
+      "title": "CDC · Group A Streptococcal Pharyngitis",
+      "source_url": "https://www.cdc.gov/group-a-strep/hcp/clinical-guidance/strep-throat.html",
+      "organization": "CDC",
+      "country": "美国",
+      "publication_date": "原发布日期未核实",
+      "updated_date": "源站变更未持续监控",
+      "version": "网页核对 2026-12-16",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          36,
+          156
+        ]
+      ],
+      "disease_category": [
+        "儿科门诊"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "GAS"
+      ],
+      "content_hash": "b2d61ed32e4e4933ad0bef4a9ea0fc02b5e9a8150115c127c218c5f42c863476"
+    },
+    "NMPA": {
+      "document_id": "NMPA",
+      "title": "国家药监局网站 · 抗原自测常见问题",
+      "source_url": "https://english.nmpa.gov.cn/2022-03/15/c_725712.htm",
+      "organization": "国家药监局网站",
+      "country": "中国大陆",
+      "publication_date": "2022-03-15",
+      "updated_date": "源站变更未持续监控",
+      "version": "2022-03-15",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ]
+      ],
+      "disease_category": [
+        "监管背景"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "IVDLIMIT"
+      ],
+      "content_hash": "2dd00f5bed96b35fbbe0ac2e82af177c043fab31f48f47e5324726ebed5323ee"
+    },
+    "AAP": {
+      "document_id": "AAP",
+      "title": "AAP · Fever: When to Call the Pediatrician",
+      "source_url": "https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx",
+      "organization": "AAP",
+      "country": "美国",
+      "publication_date": "原发布日期未核实",
+      "updated_date": "源站变更未持续监控",
+      "version": "网页核对 2026-12-16",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ]
+      ],
+      "disease_category": [
+        "家庭观察"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "AAP"
+      ],
+      "content_hash": "161b61dc286c016cfdd06194ef42afd8d122a3481aa8c986ff35fd996432b87b"
+    },
+    "DM": {
+      "document_id": "DM",
+      "title": "NICE NG18 · Diabetes in children and young people",
+      "source_url": "https://www.nice.org.uk/guidance/ng18/chapter/recommendations",
+      "organization": "NICE NG18",
+      "country": "英国",
+      "publication_date": "2015 / 2023",
+      "updated_date": "源站变更未持续监控",
+      "version": "2015 / 2023",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ]
+      ],
+      "disease_category": [
+        "专科随访"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "DM"
+      ],
+      "content_hash": "1d83b143887e578124f138a9ced9088db5e79e41420f1d381331b1c00a0c2492"
+    },
+    "RETURN": {
+      "document_id": "RETURN",
+      "title": "CDC · About Respiratory Illnesses",
+      "source_url": "https://www.cdc.gov/respiratory-viruses/about/",
+      "organization": "CDC",
+      "country": "美国",
+      "publication_date": "原发布日期未核实",
+      "updated_date": "源站变更未持续监控",
+      "version": "网页核对 2026-12-18",
+      "license": "Source: CDC · 仅引一条事实。引用不表示 CDC、ATSDR、HHS 或美国政府认可本产品。",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ],
+        [
+          0,
+          156
+        ]
+      ],
+      "disease_category": [
+        "呼吸道感染后再评估",
+        "呼吸道感染后复发"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "RETURN_TEXT",
+        "RELAPSE"
+      ],
+      "content_hash": "6099eee917af2f9e1c1c70ff23285c19c9404d0dc6a0bac42ff0a5642eba82bf"
+    },
+    "COUGH": {
+      "document_id": "COUGH",
+      "title": "RCH Melbourne · Cough",
+      "source_url": "https://www.rch.org.au/clinicalguide/guideline_index/cough/",
+      "organization": "RCH Melbourne",
+      "country": "澳大利亚",
+      "publication_date": "原发布日期未核实",
+      "updated_date": "源站变更未持续监控",
+      "version": "网页核对 2026-12-20",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ]
+      ],
+      "disease_category": [
+        "儿童咳嗽访谈"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "COUGH"
+      ],
+      "content_hash": "825ecd5b3788961f4bac38ca9eb53c74f882c04021e943ff87674e8d870a3a6a"
+    },
+    "PAIN": {
+      "document_id": "PAIN",
+      "title": "RCH Melbourne · Abdominal pain - acute",
+      "source_url": "https://www.rch.org.au/clinicalguide/guideline_index/Abdominal_pain_-_acute/",
+      "organization": "RCH Melbourne",
+      "country": "澳大利亚",
+      "publication_date": "原发布日期未核实",
+      "updated_date": "源站变更未持续监控",
+      "version": "网页核对 2026-12-20",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ]
+      ],
+      "disease_category": [
+        "急性腹痛访谈"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "PAIN"
+      ],
+      "content_hash": "7ab57667bca9c25201cb960d5edb5c63b89f0ee6e97272723784db46a2d00b62"
+    },
+    "FLUID": {
+      "document_id": "FLUID",
+      "title": "RCH Melbourne · Dehydration",
+      "source_url": "https://www.rch.org.au/clinicalguide/guideline_index/Dehydration/",
+      "organization": "RCH Melbourne",
+      "country": "澳大利亚",
+      "publication_date": "原发布日期未核实",
+      "updated_date": "源站变更未持续监控",
+      "version": "网页核对 2026-12-20",
+      "license": "自撰事实摘要，禁止据此转载原文",
+      "document_type": "原站资料索引 · 仅存本地摘录或自撰摘要",
+      "age_range": [
+        [
+          0,
+          156
+        ]
+      ],
+      "disease_category": [
+        "液体摄入和丢失"
+      ],
+      "evidence_level": "未分级",
+      "review_status": "未专业审核",
+      "retrieved_at": "原始下载时间未完整留存",
+      "chunks": [
+        "FLUID"
+      ],
+      "content_hash": "08d5a295ca5d94eb141d0c6f7f84e5ba179fb00a5e377fb998f2883dcc91b417"
+    }
+  },
+  "chunks": [
+    {
+      "chunk_id": "CN",
+      "document_id": "CN",
+      "content": "异常精神反应、抽搐、呼吸困难、拒奶、明显尿少、频繁呕吐或血便均需及时评估。不能用一次读数抵消危险表现。",
+      "section": "儿童就诊信号",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "危险 精神 意识 尿少 发热 消化 呼吸",
+      "source_reference": "https://www.nhc.gov.cn/xcs/kpzs/202002/a4be2cea034b4e1c8e2a1b8b337ad6d8.shtml",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "A",
+        "G",
+        "K"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "BABY",
+      "document_id": "CN",
+      "content": "未满三个月出现发热就应就诊，不宜先等待居家检测。",
+      "section": "低龄发热",
+      "page": null,
+      "age_range": [
+        0,
+        3
+      ],
+      "topic": "婴儿 发热 危险",
+      "source_reference": "https://www.nhc.gov.cn/xcs/kpzs/202002/a4be2cea034b4e1c8e2a1b8b337ad6d8.shtml",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "B"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "NEO",
+      "document_id": "YI",
+      "content": "仅适用于出生后0至59天，需特别核实吃奶、活动、惊厥、呼吸和体温。喂养困难或活动异常需迅速评估。",
+      "section": "0–59 天危重感染识别",
+      "page": null,
+      "age_range": [
+        0,
+        3
+      ],
+      "topic": "新生儿 婴儿 危险",
+      "source_reference": "https://www.who.int/publications/i/item/9789240102903/",
+      "effective_status": "可供研究",
+      "applicability": "仅0至59天，须核对精确日龄",
+      "collections": [
+        "B"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "AIR",
+      "document_id": "AIR",
+      "content": "观察呼吸是否费力，注意鼻扇、发绀和胸壁吸气凹陷。这些情况应立即就医。",
+      "section": "呼吸体征",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "呼吸 咳嗽 呼吸频率 血氧",
+      "source_reference": "https://www.nhc.gov.cn/xcs/c100122/202601/b805b5cc607941f1a4445a8b297bf4e9.shtml",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "C"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "RATE",
+      "document_id": "AIR",
+      "content": "呼吸次数需按月龄理解。安静时计数并说明是否哭闹，国内提示1到5岁每分钟达到40次需关注，NICE 发热指南超过12月龄用大于40。边界不作低风险判断。",
+      "section": "儿童呼吸次数",
+      "page": null,
+      "age_range": [
+        0,
+        60
+      ],
+      "topic": "呼吸 呼吸频率",
+      "source_reference": "https://www.nhc.gov.cn/xcs/c100122/202601/b805b5cc607941f1a4445a8b297bf4e9.shtml",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "H"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "GI",
+      "document_id": "GI",
+      "content": "腹泻需结合便性状、次数、呕吐及脱水表现评估。仅凭腹泻无法确定病原。",
+      "section": "临床表现与脱水",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "消化 腹泻 腹痛 呕吐 脱水",
+      "source_reference": "https://www.nhc.gov.cn/cms-search/downFiles/67400070881e472c91e8abb995795b5d.pdf",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "E"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "IMCI",
+      "document_id": "IMCI",
+      "content": "不能饮水或吃奶、进食即全部吐出、意识或反应异常及惊厥需要紧急转诊。",
+      "section": "一般危险信号",
+      "page": null,
+      "age_range": [
+        2,
+        60
+      ],
+      "topic": "危险 呼吸 消化",
+      "source_reference": "https://cdn.who.int/media/docs/default-source/mca-documents/child/imci-integrated-management-of-childhood-illness/imci-in-service-training/imci-chart-booklet.pdf",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "A",
+        "G"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "NG143",
+      "document_id": "NG143",
+      "content": "专业评估发热需记录体温、心率、呼吸频率和毛细血管再充盈时间，并关注反应、饮水与尿量。体温不能单独用于判断病情轻重。",
+      "section": "1.2.8、1.2.11 发热评估",
+      "page": null,
+      "age_range": [
+        0,
+        60
+      ],
+      "topic": "发热 体温 危险",
+      "source_reference": "https://www.nice.org.uk/guidance/ng143/chapter/Recommendations",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "D",
+        "I"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "F3",
+      "document_id": "NG143",
+      "content": "未满三个月、体温达到38°C属严重疾病高风险组。",
+      "section": "1.2 婴儿体温",
+      "page": null,
+      "age_range": [
+        0,
+        3
+      ],
+      "topic": "体温 发热 危险",
+      "source_reference": "https://www.nice.org.uk/guidance/ng143/chapter/Recommendations",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "A"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "F6",
+      "document_id": "NG143",
+      "content": "三到不足六个月体温达到39°C时至少属于需提高警惕的组别。",
+      "section": "1.2 婴儿体温",
+      "page": null,
+      "age_range": [
+        3,
+        6
+      ],
+      "topic": "体温 发热",
+      "source_reference": "https://www.nice.org.uk/guidance/ng143/chapter/Recommendations",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "A"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "F5",
+      "document_id": "NG143",
+      "content": "发热持续五天或更久应由专业人员检查并考虑其他病因。",
+      "section": "1.2 发热时长",
+      "page": null,
+      "age_range": [
+        0,
+        60
+      ],
+      "topic": "发热 病程",
+      "source_reference": "https://www.nice.org.uk/guidance/ng143/chapter/Recommendations",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "D"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "HR",
+      "document_id": "NG143",
+      "content": "发热时心率过快值得警惕。未满一岁超过160，一至两岁超过150，两至五岁超过140次每分钟。年龄交界需专业复核。",
+      "section": "1.2 表1",
+      "page": null,
+      "age_range": [
+        0,
+        60
+      ],
+      "topic": "发热 心率",
+      "source_reference": "https://www.nice.org.uk/guidance/ng143/chapter/Recommendations",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "H"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "BP",
+      "document_id": "NG143",
+      "content": "发热儿童心率或毛细血管再充盈时间异常时，具备条件的专业人员可进一步测量血压。",
+      "section": "1.2.10",
+      "page": null,
+      "age_range": [
+        0,
+        60
+      ],
+      "topic": "血压 心率 发热",
+      "source_reference": "https://www.nice.org.uk/guidance/ng143/chapter/Recommendations",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "H",
+        "I"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "LUNG",
+      "document_id": "NG143",
+      "content": "发热伴呼吸增快、胸壁凹陷或室内空气下血氧不高于95%时需要评估肺部感染。不能单项确诊。",
+      "section": "表3 肺炎线索",
+      "page": null,
+      "age_range": [
+        0,
+        60
+      ],
+      "topic": "发热 呼吸 血氧 咳嗽 呼吸频率",
+      "source_reference": "https://www.nice.org.uk/guidance/ng143/chapter/Recommendations",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "C"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "CARE",
+      "document_id": "NG143",
+      "content": "留意精神、液体摄入及脱水表现，夜间也要查看状态。出现新危险表现或明显恶化要再次求助。",
+      "section": "1.7 安全观察",
+      "page": null,
+      "age_range": [
+        0,
+        60
+      ],
+      "topic": "发热 护理",
+      "source_reference": "https://www.nice.org.uk/guidance/ng143/chapter/Recommendations",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "M",
+        "O"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "NG9",
+      "document_id": "NG9",
+      "content": "疑似细支气管炎时，呼吸暂停、明显呼吸窘迫或中心性发绀需急诊处理，注意探头误差。",
+      "section": "1.2 转诊",
+      "page": null,
+      "age_range": [
+        0,
+        24
+      ],
+      "topic": "呼吸 喘息 血氧",
+      "source_reference": "https://www.nice.org.uk/guidance/ng9/chapter/Recommendations",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "A"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "CG84",
+      "document_id": "CG84",
+      "content": "询问精神反应、尿量和能否饮水。皮肤苍白或花斑、四肢冰凉或反应变差需及时处理。",
+      "section": "1.2 脱水",
+      "page": null,
+      "age_range": [
+        0,
+        60
+      ],
+      "topic": "消化 腹泻 呕吐 脱水",
+      "source_reference": "https://www.nice.org.uk/guidance/cg84/chapter/Recommendations",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "E",
+        "F"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "UTI",
+      "document_id": "UTI",
+      "content": "尿痛、尿频或发热可提示需要评估尿路感染。综合多个症状后由医疗机构决定是否检查尿液。",
+      "section": "1.1 表1",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "排尿 尿痛 尿频 发热",
+      "source_reference": "https://www.nice.org.uk/guidance/ng224/chapter/Recommendations",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "A"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "URINE",
+      "document_id": "UTI",
+      "content": "尿白细胞酯酶和亚硝酸盐的组合需结合年龄及临床表现解释，结果不一致时需要进一步检查。",
+      "section": "1.1 尿液检测",
+      "page": null,
+      "age_range": [
+        3,
+        156
+      ],
+      "topic": "排尿 尿痛 尿频",
+      "source_reference": "https://www.nice.org.uk/guidance/ng224/chapter/Recommendations",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "A"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "VITAL",
+      "document_id": "PED",
+      "content": "儿童心率及呼吸频率分布随年龄明显变化。群体百分位不等同于家庭急诊阈值。",
+      "section": "结果与年龄百分位",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "心率 呼吸频率 血压 生命体征",
+      "source_reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3789232/",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "B",
+        "H"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "SEPSIS",
+      "document_id": "SEP",
+      "content": "疑似脓毒症应按不足5岁、5至11岁和12岁以上分表评估循环及呼吸。不足12岁在空气中血氧低于92%为警示线索。医院分层不能独立套用于家庭设备。",
+      "section": "1.4 表1至3",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "心率 血氧 血压 呼吸频率 感染",
+      "source_reference": "https://www.nice.org.uk/guidance/ng254/chapter/Evaluating-risk-level",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "G"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "SBP",
+      "document_id": "SEP",
+      "content": "12岁疑似脓毒症情境中，收缩压不高于90毫米汞柱是高风险指标之一，须紧急专业评估。",
+      "section": "表3",
+      "page": null,
+      "age_range": [
+        144,
+        156
+      ],
+      "topic": "收缩压 血压",
+      "source_reference": "https://www.nice.org.uk/guidance/ng254/chapter/Evaluating-risk-level",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "A"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "KIT",
+      "document_id": "KIT",
+      "content": "美国四联抗原产品面向有呼吸道感染症状的人群。儿童由成人检测，最低六个月。阴性为初步结果，不能排除感染。国内资格未核实。",
+      "section": "Indications for Use 第4页",
+      "page": 4,
+      "age_range": [
+        6,
+        156
+      ],
+      "topic": "抗原 呼吸 咳嗽 发热 甲流 乙流 新冠 RSV",
+      "source_reference": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251749.pdf",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "I",
+        "J"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "FLU",
+      "document_id": "FLU",
+      "content": "流感快速抗原在发病初期更容易检出。阴性不能排除流感，结果需要结合症状和采样时间。",
+      "section": "检测时机及假阴性",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "甲流 乙流 抗原 发热 呼吸",
+      "source_reference": "https://www.cdc.gov/flu/hcp/testing-methods/clinician_guidance_ridt.html",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "A"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "RSV",
+      "document_id": "RSV",
+      "content": "RSV抗原检测通常不及核酸检测敏感。适用样本及人群应核对产品说明。",
+      "section": "抗原与核酸",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "RSV 呼吸 喘息 抗原",
+      "source_reference": "https://www.cdc.gov/rsv/hcp/clinical-overview/diagnostic-testing.html",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "A"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "GAS",
+      "document_id": "GAS",
+      "content": "明显病毒表现时一般不需要链球菌检测；缺乏典型病毒表现的咽痛可在医疗机构评估。",
+      "section": "检测与诊断",
+      "page": null,
+      "age_range": [
+        36,
+        156
+      ],
+      "topic": "咽痛 链球菌",
+      "source_reference": "https://www.cdc.gov/group-a-strep/hcp/clinical-guidance/strep-throat.html",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "A"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "IVDLIMIT",
+      "document_id": "NMPA",
+      "content": "抗原检测需要核对产品适用条件与说明书。不能从通用自测信息推断特定多联产品在国内适用。",
+      "section": "抗原自测常见问题",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "抗原 新冠",
+      "source_reference": "https://english.nmpa.gov.cn/2022-03/15/c_725712.htm",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "A"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "AAP",
+      "document_id": "AAP",
+      "content": "发热伴免疫问题或体温反复高于40°C应立即联系医生。单次读数不能据此划分安全区间。",
+      "section": "When to call right away",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "发热 免疫 病史 体温",
+      "source_reference": "https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "D",
+        "K",
+        "N"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "DM",
+      "document_id": "DM",
+      "content": "已确诊儿童糖尿病的血糖及酮体监测涉及专业团队教育和个体计划，不能推广成家庭普通筛查。",
+      "section": "1.2 监测",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "糖尿病 血糖 血酮",
+      "source_reference": "https://www.nice.org.uk/guidance/ng18/chapter/recommendations",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "A"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "SCHOOL",
+      "document_id": "SEP",
+      "content": "5、6至7、8至11岁三组的高心率警示值依次为每分钟130、120、115及以上，呼吸频率为29、27、25及以上，心率低于60也需警惕。不能据单项推断病名或家庭低风险。",
+      "section": "表2 学龄高风险栏",
+      "page": null,
+      "age_range": [
+        60,
+        144
+      ],
+      "topic": "心率 呼吸频率 学龄",
+      "source_reference": "https://www.nice.org.uk/guidance/ng254/chapter/Evaluating-risk-level",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "A"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "RSV_TEXT",
+      "document_id": "RSV",
+      "content": "Antigen tests are generally less sensitive than NAATs but can provide quicker results.",
+      "section": "Diagnostic tests · Antigen tests",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "RSV 抗原 阴性",
+      "source_reference": "https://www.cdc.gov/rsv/hcp/clinical-overview/diagnostic-testing.html",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "J"
+      ],
+      "kind": "原文短引",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-16"
+    },
+    {
+      "chunk_id": "RETURN_TEXT",
+      "document_id": "RETURN",
+      "content": "Fever or cough that improves but then returns or worsens",
+      "section": "Emergency warning signs in children",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "复发 反复 咳嗽 发热 康复 恶化",
+      "source_reference": "https://www.cdc.gov/respiratory-viruses/about/",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "M"
+      ],
+      "kind": "原文短引",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-18"
+    },
+    {
+      "chunk_id": "FLU_TEXT",
+      "document_id": "FLU",
+      "content": "Collect specimens as early in the illness as possible (ideally less than 4 days from illness onset).",
+      "section": "Interpretation of rapid influenza diagnostic test results",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "甲流 乙流 抗原 流感 采样 病程",
+      "source_reference": "https://www.cdc.gov/flu/hcp/testing-methods/clinician_guidance_ridt.html",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "J"
+      ],
+      "kind": "原文短引",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-18"
+    },
+    {
+      "chunk_id": "CHECK",
+      "document_id": "NG143",
+      "content": "发热儿童就医后居家照护需了解补液、夜间查看和脱水征象，若孩子较上次就诊更差或照护者更担忧，应再咨询医护人员。",
+      "section": "1.7.2–1.7.3",
+      "page": null,
+      "age_range": [
+        0,
+        60
+      ],
+      "topic": "复诊 随访 康复 饮水 精神 夜间",
+      "source_reference": "https://www.nice.org.uk/guidance/ng143/chapter/Recommendations",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "L"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-18"
+    },
+    {
+      "chunk_id": "RELAPSE",
+      "document_id": "RETURN",
+      "content": "呼吸道疾病患儿发热或咳嗽先减轻，随后又出现或恶化，是需要立即求医的警示表现。",
+      "section": "Emergency warning signs in children",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "反复 康复 复发 发热 咳嗽 复诊",
+      "source_reference": "https://www.cdc.gov/respiratory-viruses/about/",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "M"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-18"
+    },
+    {
+      "chunk_id": "RAPID",
+      "document_id": "AIR",
+      "content": "照护者观察到呼吸比平常明显加快，需及时就医，不能等待计时或额外的检测才求助。",
+      "section": "儿童肺炎体征答问",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "呼吸变快 安静 静息 呼吸增快 气促",
+      "source_reference": "https://www.nhc.gov.cn/xcs/c100122/202601/b805b5cc607941f1a4445a8b297bf4e9.shtml",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "C"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-18"
+    },
+    {
+      "chunk_id": "COUGH",
+      "document_id": "COUGH",
+      "content": "区分干咳和湿咳，了解持续时间、活动和夜间变化及是否与进食有关。仅用于访谈。",
+      "section": "Assessment · History",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "咳嗽 咳 夜间 运动 咳痰 干咳 喂养 喘息",
+      "source_reference": "https://www.rch.org.au/clinicalguide/guideline_index/cough/",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "C",
+        "N"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-20"
+    },
+    {
+      "chunk_id": "PAIN",
+      "document_id": "PAIN",
+      "content": "核对疼痛部位、起始与移动变化，询问排便及排尿，留意孩子是否愿意活动。不能据此排除急症。",
+      "section": "Assessment · History and examination",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "肚子痛 腹痛 肚子疼 位置 排便 活动",
+      "source_reference": "https://www.rch.org.au/clinicalguide/guideline_index/Abdominal_pain_-_acute/",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "E"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-20"
+    },
+    {
+      "chunk_id": "FLUID",
+      "document_id": "FLUID",
+      "content": "与平时比较液体摄入、排尿和近期丢失情况，单项回答不能确定脱水程度。",
+      "section": "Assessment · History",
+      "page": null,
+      "age_range": [
+        0,
+        156
+      ],
+      "topic": "饮水 尿量 脱水 腹泻 呕吐 喝水",
+      "source_reference": "https://www.rch.org.au/clinicalguide/guideline_index/Dehydration/",
+      "effective_status": "可供研究",
+      "applicability": "仅限所列场景与月龄的合成研究",
+      "collections": [
+        "F",
+        "O"
+      ],
+      "kind": "自撰事实摘要",
+      "exclusion_conditions": "不符合年龄、适用场景、有效性或证据冲突时排除",
+      "review": "未专业审核",
+      "local_update": "2026-12-20"
+    }
+  ]
+}

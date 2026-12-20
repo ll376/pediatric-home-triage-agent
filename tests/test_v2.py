@@ -70,7 +70,7 @@ from concurrent.futures import ThreadPoolExecutor
 )
 def test_interrupt_after_normal(phrase):
     a = profile()
-    s = read(a, flow(a, "昨天咳嗽，呼吸正常"), type="spo2", unit="%", value=99)
+    s = read(a, msg(a,begin(a),"昨天安静时呼吸加快，精神正常，无发热"), type="spo2", unit="%", value=99)
     assert s["step"] == "measure"
     r = msg(a, s, phrase)
     assert (
@@ -148,6 +148,7 @@ def test_natural(chief, present, absent):
         "都没出现，饮水正常",
     ],
 )
+@pytest.mark.usefixtures("resumed_v3")
 def test_synonym(danger):
     a = profile()
     s = msg(a, msg(a, begin(a), "今天咳嗽，呼吸平稳"), danger)
@@ -162,6 +163,7 @@ def test_synonym(danger):
 
 @pytest.mark.parametrize("kind", t.IVD)
 @pytest.mark.parametrize("result", ["阳性", "阴性", "无效", "未测"])
+@pytest.mark.usefixtures("resumed_v3")
 def test_kit(kind, result):
     a = profile()
     s = flow(a, "昨天咳嗽，呼吸正常，同班接触" + kind)
@@ -194,12 +196,14 @@ def test_kit(kind, result):
         "昨天咳嗽，否认接触新冠",
     ],
 )
+@pytest.mark.usefixtures("resumed_v3")
 def test_no_routine_kit(chief):
     a = profile()
     r = flow(a, chief)
     assert not set(t.IVD) & set(r["plan"])
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_availability():
     a = profile()
     s = call("/encounters", a, dict(unavailable=["甲流", "spo2"]))
@@ -209,6 +213,7 @@ def test_availability():
     assert read(a, s, type="respiratory_rate", value=24, unit="次/分钟")["report"]
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_correct_and_replan():
     a = profile()
     s = flow(a, "今天咳嗽，呼吸正常")
@@ -222,6 +227,7 @@ def test_correct_and_replan():
     )
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_interleave():
     a = profile()
     s = flow(a, "发热伴咳嗽")
@@ -239,6 +245,7 @@ def test_interleave():
 
 
 @pytest.mark.parametrize("value", [38, 38.2, 38.6, 39.1])
+@pytest.mark.usefixtures("resumed_v3")
 def test_no_fixture(value):
     a = profile()
     r = read(a, flow(a, "今天发烧，精神好，喝水正常，尿量正常"), value=value)
@@ -359,6 +366,7 @@ def test_device_contract(monkeypatch):
     assert "synthetic-proof" not in str(r) and r["risk"] != t.HOME
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_suggestion_confirmation(monkeypatch):
     def extra(s, key):
         return {
@@ -460,6 +468,7 @@ def test_additional_interruption(phrase):
     assert r["risk"] == t.RED and not r["plan"] and not r["audit"]
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_report_excludes_completed_measurement_from_missing():
     a = profile()
     r = read(a, flow(a, "咳嗽"), type="spo2", value=90, unit="%")
@@ -481,6 +490,7 @@ def test_fever_duration_correction():
     assert r["risk"] == t.VISIT and r["answers"]["duration"] == "五天"
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_unknown_danger_does_not_wait_for_model(monkeypatch):
     a = profile()
     s = msg(a, begin(a), "今天发热")
@@ -500,6 +510,7 @@ def test_multi_negation_and_correction():
     assert "发热" in s["确认"] and "发热" not in s["否认"]
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_post_report_calls_do_not_resubmit(monkeypatch):
     a = profile()
     s = read(a, flow(a, "今天发热"))

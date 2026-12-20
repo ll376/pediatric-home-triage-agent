@@ -1,61 +1,46 @@
-# 小芽 XIAOYA · V3 儿童健康事件研究预览
+# 小芽 XIAOYA · V3.1 儿童健康事件研究原型
 
-本机中文儿童健康预检交互原型，覆盖 0 至未满 13 岁的合成档案。**只用于课程演示和工程评估。不可输入真实儿童信息，不用于实际就医决策。** 医学规则未经儿科审核。遇到真实紧急情况应立即拨打 120 或就近急诊，不等待本程序。
+只使用合成病例。未经专业临床审核，不能用于真实患者、确诊、处方或家庭检测指导。网页与 API 仅监听本机，GitHub 提供源码。
 
-[本机体验](http://127.0.0.1:8773/) · [交付与样本](http://127.0.0.1:8773/delivery.html) · [交互 API](http://127.0.0.1:8773/docs) · [架构、功能与限制](docs/V3_ARCHITECTURE.md) · [测试与安全](docs/V3_TESTS.md) · [合成回放](public/cases.html)
+[打开本机网页](http://127.0.0.1:8774/) · [质量报告与回放](http://127.0.0.1:8774/quality) · [API](http://127.0.0.1:8774/docs) · [本轮验收](docs/V31_ACCEPTANCE_REPORT.md) · [限制](docs/V31_KNOWN_LIMITATIONS.md)
 
-预览分支 feature/xiaoya-v3-health-lifecycle，标签 v3.0.0-preview.1。原有 [V2](https://github.com/ll376/pediatric-home-triage-agent/tree/feature/xiaoya-v2) 和 [v0.1.1](https://github.com/ll376/pediatric-home-triage-agent/tree/v0.1.1) 独立保留。仅支持本机。GitHub 保存源码，不托管患者服务。
+## Windows 启动
 
-## 两分钟体验
+Windows x64，Python 3.12，Node.js 24，系统 curl、tar。双击 **Start.cmd**，保留启动窗口。首次安装需联网下载锁定依赖、BGE 编码器与 HuatuoGPT-3-8B 的 Q4_K_M 量化文件，权重约 5.03 GB，另预留合并空间。已有权重校验后复用。首次加载较慢，可在设置中点「测试实际响应」。本地 18087 负责推理，模型离线时会注明功能受限。访客不调用模型。默认不调用付费服务。
 
-1. 双击 Start.cmd。打开交付页，下载合成 PNG。新安装选择「使用示例档案」。本机已有演示时，在芽芽的历史事件打开已归档「咳嗽」可直接查看完整记录。仓库不包含数据库。
-2. 选择「我先做检测」，提交模拟体温 36.6 ℃。输入「昨天开始咳嗽，呼吸正常，同班接触甲流」。补充「均无，能喝下」，跟随卡片提交模拟结果，甲流选择阳性。也可用描述入口再切换检测。
-3. 打开预检结果中的「查看健康事件」，模拟已就医。选 PNG 后读取，校正医院名称、日期、单位和数值，填写合成医嘱「记录症状变化和饮水情况，按预约复诊」与现况「精神好，能喝水」。勾选核对后确认。没有报告可记录已就医后的建议。
-4. 在康复页记录「咳嗽减轻，体温36.7℃」、精神状态和饮水。可暂停、恢复任务。仅在合成情境设定已恢复时勾选家长确认，完成后归档，刷新再查看或导出。访客无持久化事件，完整演示请用档案。
+首次运行将原 V3 数据库只读备份至独立的 `.runtime/xiaoya-v31.db`，没有 V3 才尝试 V2。已有目标文件不覆盖。新旧数据之后各自更新。导入的未完成历史对话保留原协议。要体验新逻辑请点「新建健康事件」或展开体验中心。旧版见 [V3 标签](https://github.com/ll376/pediatric-home-triage-agent/tree/v3.0.0-preview.1)。回滚时停止新版，用另一个工作目录检出原标签，保留旧库，勿复制覆盖。截图与回放只放合成资料。
 
-## 数据与升级
+## 课堂演示
 
-启动器执行 python -m scripts.migrate_v3。首次运行若存在 .runtime/xiaoya-v2.db，以 SQLite 只读备份生成 .runtime/xiaoya-v3.db 再增表。已有 V3 库不会被覆盖。两库之后独立。旧报告保留，不编造缺失的康复记录。测试可通过 TRIAGE_DB 指定空库。备份请先关闭程序，保存 .runtime 下的数据库并妥善保管，不要上传。原件随事件保存在同一数据库，磁盘未加密。遇到首次迁移失败请检查磁盘空间与权限，保留旧库。
+1. 首页展开「合成病例体验中心」，点「11 岁半 · 咳嗽」。系统创建独立合成档案并发送首句。试答「呼吸正常，没有发烧，咳嗽两天」，观察后续缺项。换「9 岁 · 腹痛」对比首问。
+2. 在已建档儿童下选「我先做检测」，提交模拟体温 36.6 ℃。再说「昨天开始咳嗽，同班接触甲流」。跟随问题填写合成事实。若出现甲流模拟卡，选阳性提交，可进入就医记录。可通过「切换到检测」主动补充。真实硬件未联调。
+3. 在健康事件里选「我已就医，补充报告」。使用[旧版演示材料](http://127.0.0.1:8774/delivery.html)中的合成 PNG 或手动录入合成反馈，核实后确认。更新康复记录，确认恢复，归档再导出。中文图片识别依赖 Windows OCR，扫描型 PDF 无法保证识别。
+4. 新建事件输入「没有发烧，但是现在呼吸非常费力」。应立即显示安全中断，普通问询和检测取消。勿输入真实信息。
 
-## Windows 上运行
+## 一键复测
 
-1. 使用 Windows x64、Python 3.12、Node.js 24、系统 curl 及 tar。开发机可复用已有运行时。首次联网安装、下载约 5.03 GB 的 8B 量化权重，分片合并需要另留约 5 GB 临时空间。模型不随仓库分发。
-2. 双击 **Start.cmd**。等启动窗口显示服务地址，保持窗口打开。访问 [网页](http://127.0.0.1:8773/)、[独立 API 文档](http://127.0.0.1:8773/docs)。仅监听本机。不要转发到公网或局域网。若已在运行，启动器会打开已有页面。
-3. 进入「设置」，核对提供商和硬件。点击「测试实际响应」会对固定合成输入发出一次真实请求。显卡空闲后首次推理有时要等几十秒。若超过 45 秒，页面会标明模型回退，可稍后在设置中再试。紧急中断不等待推理。常规问诊使用当前档案与每轮新信息。设备与试剂均为模拟。
-4. 初次使用选择「使用示例档案」。输入下表合成主诉，按真实情况模拟回答。检测任务随模型与证据变化，跟随当前卡片操作即可。报告可展开依据、打印或下载 JSON。访客不保存档案，不调用模型。
+| 入口 | 行为 |
+| --- | --- |
+| Start.cmd | 启动 8774。命令行加 -NoBrowser 可不打开浏览器，-RulesOnly 用于离线降级。切换运行模式前先停现有实例 |
+| Run-Tests.cmd | Pytest、TypeScript、Vite、Playwright。需要本机 Edge 和空闲 8766。隔离合成库 |
+| Run-Evaluation.cmd | 30 道检索题、训练条件、200 组固定与动态规则回放、生成 HTML |
+| Run-Replay.cmd | 从 Git 标签读取原版并与新版执行相同 200 组固定输入。需要完整 Git 标签，源码压缩包没有 Git 历史 |
+| Open-Reports.cmd | 在浏览器打开最近一次本机验收报告 |
 
-场景 | 可直接输入的合成主诉 | 操作和预期
----|---|---
-呼吸 | 今天咳嗽、鼻塞，呼吸平稳 | 核对危险表现和接触史，按实际顺序提交模拟呼吸频率与血氧。读数不能单独排除风险
-发热 | 今天发烧，精神好，喝水正常，尿量正常 | 选择均无且能喝下，在三岁合成档案提交模拟体温 38.3。模型可能追加心率或呼吸频率，最终按可用依据分级
-消化 | 昨天腹泻，吐了两次 | 核对饮水、尿量和血便。补充是否发热，核对胃肠道方向与缺失信息，不默认测温
-抗原 | 昨天咳嗽，呼吸正常，同班接触RSV | 提交生命体征后出现境外试剂模拟。选择阴性，检查报告保留阴性局限。可跳过缺失试剂
-中断 | 今天咳嗽，呼吸平稳 | 收到第一项数据后输入「突然喘不过气」，后续检测取消。等待模型时也可直接点危险中断
-
-## 运行与复现
-
-在仓库根目录执行。切换权重前应先关闭原服务，避免旧端口被复用。模型服务独立启动时也需要单独关闭。默认启动使用 huatuo3，推理端口 18087。首次权重中断可重新启动续传。没有模型时页面明确标明回退。
+命令行可在项目目录执行以下独立任务。模型回放期间不要并发占用同一个推理服务。回放保存在 `.tools/replays`。质量页使用本地最近一次结果，缺少的批次会标出。网页测试使用 8775 空闲端口和专用临时库。
 
 ~~~powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start.ps1 -ModelName huatuo-o1
-.\.venv\Scripts\python probe.py
-.\.venv\Scripts\python demo.py
-.\.venv\Scripts\python -m scripts.compare
-.\.venv\Scripts\python -m pytest tests -q
-npm run build
-node node_modules/@playwright/test/cli.js test
+.\Run-Replay.cmd --original --model --repeat 2
+.\Run-Replay.cmd --model --repeat 2
+.\Run-Replay.cmd --model --dynamic --sample
+.\.venv\Scripts\python scripts/live_acceptance.py
+.\.venv\Scripts\python evaluation/quality.py
 ~~~
 
-demo.py 在正在运行的本机库中新建一个合成档案和五份报告。compare 使用临时库和当前真实本机模型，结果写入 docs 下对应 JSON。浏览器回归使用 Edge、8766 独立临时测试库及断模配置。启动参数 -RulesOnly 会禁用模型，-Rebuild 重新安装依赖，-NoBrowser 不弹出浏览器。
+开发模式默认关闭。在本人电脑启动前设置进程环境变量 XIAOYA_DEV_TOKEN 为不少于 24 位随机口令，打开 [研发模式](http://127.0.0.1:8774/?dev=1)，在合成档案的预检或报告页授权查看决策。口令不放到 URL。XIAOYA_MAX_QUESTIONS 可设 1 至 5，默认 5，紧急筛查独立运行。非公开服务，普通 API 与档案选择不提供多用户身份认证。
 
-## 早期版本与沿用设计参考
+## 实现与证据
 
-- [逐项验收与未通过项](ACCEPTANCE.md) · [实测报告](docs/TESTS.md) · [两模型对照](docs/MODELS.md)
-- [课程汇报与系统架构](docs/ARCHITECTURE.md) · [接口与硬件接入](docs/API.md) · [安全范围](docs/SAFETY.md)
-- [医学证据目录](docs/KNOWLEDGE.md) · [原始来源核验](docs/SOURCES.json) · [开源资源](docs/THIRD_PARTY.md) · [锁文件许可](docs/DEPENDENCIES.md)
+[技术说明与架构图](docs/V31_DECISIONS.md) · [进度](docs/V31_PROGRESS.md) · [需求追踪](docs/V31_REQUIREMENTS_TRACEABILITY.md) · [API 契约](docs/API.md) · [第三方资源](docs/THIRD_PARTY.md) · [依赖清单](docs/DEPENDENCIES.md) · [医学资料目录](reports/sources.json) · [检测工具规格](reports/tools.json) · [实验检查](reports/lora.json)
 
-云端可选。默认没有密钥或付费授权。仅允许在「设置」中选择受控提供商，输入本人有权使用的密钥并查询服务商模型列表。选择兼容 Chat Completions JSON 的模型，填写可信的单价上限和预算，勾选同意再应用。不得将此预算当作服务商硬限额。当前未实测付费云端。
-
-## 开发和复测
-
-正常安装需能联网获取 Python 与 npm 包、Huatuo 模型及 BGE 文件，网络不稳定时可能需要重试。模型下载失败可显式使用 -RulesOnly，检索基础索引在本地生成。JPEG/PNG 自动识别依赖 Windows 中文 OCR，扫描型 PDF 请上传清晰合成图片。日志不记录访问正文。测试命令及口径见 [V3 验收](docs/V3_TESTS.md)。安装全局 npm 的电脑可用 npm run build，启动器另支持项目内 npm。页面使用 dist-v3，服务仅绑定 127.0.0.1。
+当前开发分支为 `feature/xiaoya-v3.1-specialized-agent`。原有 V2、V3 文档及 public 下的两份旧演示页保留供历史对照，本轮数据以 reports 和 V31 文档为准。

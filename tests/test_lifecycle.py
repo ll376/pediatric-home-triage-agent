@@ -190,6 +190,7 @@ def test_recovery_interrupt(text):
     stage(a, path, "complete", 409, confirm=True)
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_hardware_before_symptoms_switch():
     a = profile()
     s = call("/encounters", a, {"entry": "device"})
@@ -252,6 +253,7 @@ def test_report_isolation_and_active_danger():
     assert r["episode"]["risk"] == t.RED and not r["followup_tasks"]
 
 
+@pytest.mark.usefixtures("resumed_v3")
 def test_guest_device_no_persistence():
     a = profile(guest=True)
     s = call("/encounters", a, dict(entry="device"))
@@ -283,7 +285,7 @@ def test_fever_excluded_from_personal_baseline():
 
 def test_source_parser():
     from backend.evidence import sections, ROWS
-    assert len(ROWS) == 36
+    assert len(ROWS) == 39
     rows = list(sections("EX|CN|第一节|0|60|示例|示例|第一句。第二句。", limit=5))
     assert [x[0] for x in rows] == ["EX", "EX_2"]
     assert rows[0][1:7] == rows[1][1:7]

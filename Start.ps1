@@ -11,12 +11,17 @@ function Check-Exit { if ($LASTEXITCODE -ne 0) {throw "Command failed ($LASTEXIT
 function Test-Endpoint([string]$Url) {
  try { return (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 -Uri $Url).StatusCode -eq 200 } catch { return $false }
 }
-$url="http://127.0.0.1:8773"
+$url="http://127.0.0.1:8774"
 if(Test-Endpoint "$url/api/v1/status"){
+ if ((Invoke-RestMethod "$url/api/v1/status" -TimeoutSec 3).version -ne '3.1'){throw "8774 in use by a different server."}
  Write-Host "Already running at $url"
  if(!$NoBrowser){Start-Process $url}
  exit 0
 }
+$tcp=New-Object System.Net.Sockets.TcpClient
+try { $tcp.Connect("127.0.0.1",8774) }catch{}
+if($tcp.Connected){$tcp.Close();throw "Port 8774 is occupied."}
+$tcp.Close()
 $runtime=Get-ChildItem -Path "$env:ProgramFiles\WindowsApps\OpenAI.CodexPrimaryRuntime.*\dependencies" -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if(!$runtime -and (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue)){
  $pkg=Get-AppxPackage -Name "OpenAI.CodexPrimaryRuntime*" | Sort-Object Version -Descending | Select-Object -First 1
@@ -77,7 +82,7 @@ if(!$venvReady -or $Rebuild -or !(Test-Path .runtime\installed) -or (Get-Content
 }
 $inputs=Get-ChildItem web,public -File -Recurse
 $inputs+=Get-Item index.html,vite.config.ts
-if(!(Test-Path dist-v3\index.html) -or ($inputs | Where-Object LastWriteTime -gt (Get-Item dist-v3\index.html).LastWriteTime)){Invoke-ProjectNpm run build}
+if(!(Test-Path dist-v31\index.html) -or ($inputs | Where-Object LastWriteTime -gt (Get-Item dist-v31\index.html).LastWriteTime)){Invoke-ProjectNpm run build}
 if(!(Test-Path models/bge/encoder.onnx) -or !(Test-Path models/bge/vocab.txt)){& $py -m backend.semantic}
 & $py -m scripts.migrate_v3
 Check-Exit

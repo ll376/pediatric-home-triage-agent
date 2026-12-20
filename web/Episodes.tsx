@@ -757,7 +757,7 @@ export function Episode({
               <span>
                 {a.kind} · {stage[a.after]}
                 <small>
-                  {when(a.at)}　{a.review}　{a.model?.status} {a.model?.action}
+                  {when(a.at)}
                 </small>
                 {a.action?.reason}
               </span>

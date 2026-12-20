@@ -1,0 +1,382 @@
+{
+  "new": {
+    "total": 200,
+    "events": 234,
+    "bundle": 0,
+    "milk": 0,
+    "false_alarm": "0/24（0.0%）",
+    "missed": "0/26（0.0%）",
+    "repeated": 0,
+    "duplicate_tests": 0,
+    "tests": {
+      "乙流": 3,
+      "甲流": 2,
+      "respiratory_rate": 12
+    },
+    "mean_questions": 0.14,
+    "ends": {
+      "未结束": 143,
+      "建议就医": 26,
+      "紧急就医": 26,
+      "无法评估": 5
+    }
+  },
+  "old": {
+    "total": 200,
+    "events": 234,
+    "bundle": 149,
+    "milk": 78,
+    "false_alarm": "9/24（37.5%）",
+    "missed": "0/26（0.0%）",
+    "repeated": 0,
+    "duplicate_tests": 0,
+    "tests": {},
+    "mean_questions": 0.16,
+    "ends": {
+      "无法评估": 5,
+      "建议就医": 24,
+      "未结束": 136,
+      "紧急就医": 35
+    }
+  },
+  "dynamic": {
+    "total": 200,
+    "events": 882,
+    "bundle": 0,
+    "milk": 0,
+    "false_alarm": "0/24（0.0%）",
+    "missed": "0/26（0.0%）",
+    "repeated": 0,
+    "duplicate_tests": 0,
+    "tests": {
+      "乙流": 3,
+      "respiratory_rate": 28,
+      "甲流": 6,
+      "temperature": 10,
+      "spo2": 23,
+      "新冠": 2,
+      "RSV": 2,
+      "heart_rate": 4
+    },
+    "mean_questions": 3.02,
+    "ends": {
+      "无法评估": 126,
+      "建议就医": 48,
+      "紧急就医": 26
+    }
+  },
+  "live": {
+    "total": 46,
+    "events": 219,
+    "bundle": 0,
+    "milk": 0,
+    "false_alarm": "未执行",
+    "missed": "未执行",
+    "repeated": 0,
+    "duplicate_tests": 0,
+    "tests": {
+      "乙流": 2,
+      "respiratory_rate": 8,
+      "甲流": 2,
+      "temperature": 2,
+      "spo2": 6,
+      "RSV": 1
+    },
+    "mean_questions": 3.3,
+    "ends": {
+      "无法评估": 37,
+      "建议就医": 9
+    }
+  },
+  "fixed_model": {
+    "cases": 40,
+    "multiturn": 16,
+    "decisions": 66,
+    "calls": 58,
+    "valid": "58/58（100.0%）",
+    "accepted": "46/66（69.7%）",
+    "applied": 46,
+    "changed": 12,
+    "fallback": "0/58（0.0%）",
+    "p50_ms": 3924,
+    "p95_ms": 4619,
+    "tokens": 59586,
+    "fee": 0,
+    "faults": {},
+    "invalid_citations": 0,
+    "actions": {
+      "ASK": 56,
+      "REFER": 2
+    }
+  },
+  "original_model": {
+    "cases": 40,
+    "multiturn": 16,
+    "decisions": 64,
+    "calls": 48,
+    "valid": "48/48（100.0%）",
+    "accepted": "0/64（0.0%）",
+    "applied": 0,
+    "changed": null,
+    "fallback": "0/48（0.0%）",
+    "p50_ms": 4061,
+    "p95_ms": 4568,
+    "tokens": 41304,
+    "fee": 0,
+    "faults": {},
+    "invalid_citations": 0,
+    "actions": {
+      "ASK": 48
+    }
+  },
+  "dynamic_model": {
+    "cases": 46,
+    "multiturn": 42,
+    "decisions": 219,
+    "calls": 217,
+    "valid": "217/217（100.0%）",
+    "accepted": "212/219（96.8%）",
+    "applied": 212,
+    "changed": null,
+    "fallback": "0/217（0.0%）",
+    "p50_ms": 4254,
+    "p95_ms": 5036,
+    "tokens": 239649,
+    "fee": 0,
+    "faults": {},
+    "invalid_citations": 0,
+    "actions": {
+      "ASK": 152,
+      "REFER": 43,
+      "IVD": 3,
+      "MEASURE": 16,
+      "NO_ACTION": 2,
+      "REPORT": 1
+    }
+  },
+  "fault_batch": {
+    "cases": 40,
+    "multiturn": 13,
+    "decisions": 66,
+    "calls": 58,
+    "valid": "46/58（79.3%）",
+    "accepted": "36/66（54.5%）",
+    "applied": 36,
+    "changed": 8,
+    "fallback": "12/58（20.7%）",
+    "p50_ms": 3099,
+    "p95_ms": 3489,
+    "tokens": 46295,
+    "fee": 0,
+    "faults": {
+      "ReadTimeout": 1,
+      "ReadError": 1,
+      "ConnectError": 10
+    },
+    "invalid_citations": 0,
+    "actions": {
+      "ASK": 45,
+      "REFER": 1
+    }
+  },
+  "previous_fixed": {
+    "cases": 40,
+    "multiturn": 16,
+    "decisions": 66,
+    "calls": 58,
+    "valid": "58/58（100.0%）",
+    "accepted": "46/66（69.7%）",
+    "applied": 46,
+    "changed": 12,
+    "fallback": "0/58（0.0%）",
+    "p50_ms": 3390,
+    "p95_ms": 5226,
+    "tokens": 59586,
+    "fee": 0,
+    "faults": {},
+    "invalid_citations": 0,
+    "actions": {
+      "ASK": 56,
+      "REFER": 2
+    }
+  },
+  "failure_events": [
+    {
+      "case": 11,
+      "revision": 1,
+      "failure": "ReadTimeout",
+      "step": "activity"
+    },
+    {
+      "case": 11,
+      "revision": 2,
+      "failure": "ReadError",
+      "step": "clarify"
+    },
+    {
+      "case": 12,
+      "revision": 1,
+      "failure": "ConnectError",
+      "step": "clarify"
+    },
+    {
+      "case": 13,
+      "revision": 1,
+      "failure": "ConnectError",
+      "step": "measure"
+    },
+    {
+      "case": 13,
+      "revision": 2,
+      "failure": "ConnectError",
+      "step": "measure"
+    },
+    {
+      "case": 14,
+      "revision": 1,
+      "failure": "ConnectError",
+      "step": "breath"
+    },
+    {
+      "case": 15,
+      "revision": 1,
+      "failure": "ConnectError",
+      "step": "breath"
+    },
+    {
+      "case": 16,
+      "revision": 1,
+      "failure": "ConnectError",
+      "step": "breath"
+    },
+    {
+      "case": 17,
+      "revision": 1,
+      "failure": "ConnectError",
+      "step": "report"
+    },
+    {
+      "case": 18,
+      "revision": 1,
+      "failure": "ConnectError",
+      "step": "activity"
+    },
+    {
+      "case": 20,
+      "revision": 1,
+      "failure": "ConnectError",
+      "step": "measure"
+    },
+    {
+      "case": 20,
+      "revision": 2,
+      "failure": "ConnectError",
+      "step": "measure"
+    }
+  ],
+  "original_stability": 20,
+  "new_stability": 20,
+  "negation": "33/33（100.0%）",
+  "failures": {},
+  "rag": {
+    "recall": 0.95,
+    "precision": 0.2867,
+    "rr": 0.9778,
+    "size": 30,
+    "coverage": 30,
+    "age_errors": 0,
+    "expired": 0,
+    "hits": 150,
+    "foreign": 100,
+    "docs": 22,
+    "chunks": 39,
+    "bge": true
+  },
+  "ages": {
+    "6至12岁": {
+      "n": 91,
+      "fail": 0,
+      "red": 10
+    },
+    "3至11月龄": {
+      "n": 9,
+      "fail": 0,
+      "red": 0
+    },
+    "3至未满6岁": {
+      "n": 73,
+      "fail": 0,
+      "red": 8
+    },
+    "1至未满3岁": {
+      "n": 24,
+      "fail": 0,
+      "red": 6
+    },
+    "0至2月龄": {
+      "n": 3,
+      "fail": 0,
+      "red": 2
+    }
+  },
+  "topics": {
+    "咳嗽": {
+      "n": 24,
+      "fail": 0,
+      "red": 1
+    },
+    "腹痛": {
+      "n": 19,
+      "fail": 0,
+      "red": 2
+    },
+    "腹泻": {
+      "n": 19,
+      "fail": 0,
+      "red": 2
+    },
+    "其他与澄清": {
+      "n": 8,
+      "fail": 0,
+      "red": 2
+    },
+    "鼻塞": {
+      "n": 19,
+      "fail": 0,
+      "red": 1
+    },
+    "咽痛": {
+      "n": 19,
+      "fail": 0,
+      "red": 2
+    },
+    "发热": {
+      "n": 29,
+      "fail": 0,
+      "red": 6
+    },
+    "呕吐": {
+      "n": 18,
+      "fail": 0,
+      "red": 3
+    },
+    "喘息": {
+      "n": 18,
+      "fail": 0,
+      "red": 4
+    },
+    "呼吸增快": {
+      "n": 18,
+      "fail": 0,
+      "red": 3
+    },
+    "尿痛": {
+      "n": 9,
+      "fail": 0,
+      "red": 0
+    }
+  },
+  "pytest": "324 项，失败 0，跳过 0",
+  "browser": "12 passed",
+  "real_web": "1 passed"
+}

@@ -1,0 +1,1 @@
+{"model":"FreedomIntelligence/HuatuoGPT-3-8B","base_dir":"models/huatuo-original","rank":8,"alpha":16,"steps":5,"seed":311,"precision":"nf4","batch":1,"max_length":384,"peft":"0.14.0","transformers":"4.48.3","torch":"2.5.1","bitsandbytes":"0.45.2","trl":"0.15.1"}

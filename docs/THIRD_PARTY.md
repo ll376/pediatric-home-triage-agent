@@ -22,3 +22,7 @@ HuatuoGPT-o1 | [上游](https://github.com/FreedomIntelligence/HuatuoGPT-o1) · 
 - [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.22.1，MIT。[NumPy](https://github.com/numpy/numpy) 2.2.6，BSD-3-Clause，二进制附属组件另有声明。仅用其推理与矩阵运算。其余锁定依赖及可选平台包见 [声明清单](DEPENDENCIES.md)。
 - Windows.Media.Ocr 是系统组件，依赖本机语言包，不分发。Pillow 与 pypdf 负责图像、PDF 输入检查。V3 只增加自撰摘要、短引及书目信息，[目录](KNOWLEDGE.md) 标注了来源，未获得转载完整指南或试剂说明书的授权。
 - 测试档案、对话输入、数值和报告图片模板均为项目构造的合成素材。无真实患者数据。源码分发前进行文件类型、常见密钥与依赖声明检查，未做法律认证。
+
+## V3.1 增量
+
+未引入新的网页或后端运行时依赖。新增澳大利亚 RCH Melbourne 的 Cough、Abdominal pain - acute、Dehydration 的书目和自撰中文事实摘要，原文版权归原发布者，不分发原文。详见 [片段清单](../reports/sources.json)。训练目录为可选离线预检，未安装或分发 PyTorch、Transformers、PEFT、TRL、bitsandbytes、原始训练权重或任何适配器。试验样本和病例由项目自行编写，仅用于合成测试。
