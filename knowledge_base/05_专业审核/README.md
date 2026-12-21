@@ -1,0 +1,1 @@
+状态按 RAW → EXTRACTED → PENDING_REVIEW 流转。具名专业人员另行核对版本与片段。此阶段不开放生产批准。

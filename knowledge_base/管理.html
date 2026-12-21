@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小芽 · 医学知识库</title>
+<style>*{box-sizing:border-box}body{font:16px/1.7 system-ui;background:#f5f8f4;color:#223e34;width:min(94%,1080px);margin:4vh auto}section,article{background:white;padding:22px;margin:14px 0;border-radius:20px;border:1px solid #dde7de}nav,form{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}form{grid-template-columns:1fr 150px 100px}input,button{min-width:0;font:inherit;padding:12px;border-radius:12px;border:1px solid #d5e3da;background:white;color:inherit}button{cursor:pointer;text-align:left}button:hover,.active,form button{background:#316e5b;color:white}button small{display:block}small{opacity:.84}a{color:#25634f}h1,h3,p{margin:6px 0}article{overflow-wrap:anywhere}summary{cursor:pointer}b{color:#97511d}@media(max-width:680px){nav,form{grid-template-columns:1fr 1fr}form input:first-child{grid-column:span 2}section{padding:12px}}</style>
+<header>小芽　/　文献工作台　　<a href="/docs">接口文档</a><h1>医学知识库</h1><b>研究检索 · 未经专业审核 · 未接入生产决策</b></header>
+<section><nav></nav><p><button id="clear">全部知识域</button>　<small id="count"></small></p>
+<form><input id="q" placeholder="搜索主题或原文，如咳嗽" maxlength="100"><input type="number" id="age" min="0" max="155" placeholder="月龄（选填）"><button>检索</button></form></section><h3 id="total"></h3><main></main>
+<script>
+const $=s=>document.querySelector(s);let k="",revision=0
+function add(p,t,s){let el=document.createElement(t);el.textContent=s;p.append(el);return el}
+async function run(key){k=key;let id=++revision;let params=new URLSearchParams({q:$("#q").value,domain:k});if($("#age").value)params.set("months",$("#age").value)
+$("main").replaceChildren();$("#total").textContent="正在查询…"
+try{let r=await fetch("/api/kb/search?"+params,{cache:"no-store"});if(!r.ok)throw Error();let x=await r.json();if(id!==revision)return
+$("nav").replaceChildren();for(let [code,d] of Object.entries(x.domains).sort()){let b=add($("nav"),"button",code+"　"+d.name);add(b,"small",d.count+" 篇文献");b.onclick=()=>run(code);if(k===code)b.className="active"}
+$("#count").textContent=x.documents+" 篇独立文献 · 跨域文献按域分别计数"
+$("#total").textContent=(x.domains[k]?.name||"全部")+"　/　"+x.hits.length+" 条片段"
+for(let h of x.hits){let d=h.document,a=add($("main"),"article","");add(a,"small",h.chunk_id+"　·　"+h.age_range[0]+" 至未满 "+h.age_range[1]+" 月龄　·　"+({PENDING_REVIEW:'待专业审核',APPROVED:'已登记审核通过',REJECTED:'已拒绝',EXPIRED:'已过期'}[h.review_status]) +"　·　"+h.rag_status)
+add(a,"h3",d.title);add(a,"p",h.content);add(a,"small",h.section+(h.page_number?"　第 "+h.page_number+" 页":"")+(h.block?"　块 "+h.block+"　字符偏移 "+h.offset:"")+"　·　"+h.evidence_level)
+let box=add(a,"details","");add(box,"summary","来源、许可与审核");add(box,"p",[d.document_id,d.organization,d.country,d.version,d.license,h.review_status,h.effective_status].join(" · "));add(box,"p","内容指纹 "+d.content_hash);if(h.locations)add(box,"p",JSON.stringify(h.locations));if(/^https?:\/\//.test(d.source_url)){let link=add(box,"a","查看原始来源 ↗");link.href=d.source_url;link.target="_blank";link.rel="noreferrer"}}
+}catch{$("#total").textContent="查询失败，请检查月龄和本机服务"}}
+$("form").onsubmit=e=>{e.preventDefault();run(k)};$("#clear").onclick=()=>run("");run("")
+</script></html>

@@ -1,0 +1,22 @@
+{
+  "document_id": "EXAMPLE-01",
+  "title": "合成排版示例",
+  "organization": "课程组",
+  "source_url": "https://example.org/demo",
+  "country": "中国",
+  "publication_date": null,
+  "updated_date": null,
+  "version": "1",
+  "license": "自有合成材料",
+  "age_range": [
+    0,
+    156
+  ],
+  "disease_category": [
+    "呼吸道表现",
+    "咳嗽与呼吸变化"
+  ],
+  "document_type": "示例",
+  "evidence_level": "未分级",
+  "rights_confirmed": false
+}

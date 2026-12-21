@@ -29,7 +29,15 @@ for rev in revisions:
         mode, kind, obj = meta.decode().split()
         if denied.search(name) or kind != "blob" or mode not in ["100644", "100755"]:
             raise SystemExit("Review path " + name)
-        if Path(name).suffix not in {
+        header_only = name in {
+            "knowledge_base/02_来源登记/"+t+"模板.csv"
+            for t in ("文献登记表","知识片段登记表","来源与许可")
+        }
+        if header_only:
+            header=git("cat-file","blob",obj).decode("utf-8-sig")
+            if not re.fullmatch(r"[一-龥]+(?:,[一-龥]+)+",header.strip()):
+                raise SystemExit("Only Chinese column headings allowed "+name)
+        if not header_only and Path(name).suffix not in {
             ".py",
             ".ts",
             ".tsx",
@@ -43,7 +51,7 @@ for rev in revisions:
             ".cmd",
             ".ps1",
             ".yml",
-        } and name not in {".gitignore", ".env.example", "LICENSE"}:
+        } and name not in {"knowledge_base/.gitignore", ".gitignore", ".env.example", "LICENSE"}:
             raise SystemExit("Review extension " + name)
         if obj in seen:
             continue

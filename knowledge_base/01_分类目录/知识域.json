@@ -1,0 +1,121 @@
+{
+  "01": {
+    "name": "儿科基础知识",
+    "classes": {
+      "发育阶段": [
+        "婴儿特点"
+      ]
+    },
+    "legacy": [
+      "NEO",
+      "DM"
+    ]
+  },
+  "02": {
+    "name": "呼吸系统",
+    "classes": {
+      "呼吸道表现": [
+        "咳嗽与呼吸变化"
+      ]
+    },
+    "legacy": [
+      "AIR",
+      "LUNG",
+      "NG9",
+      "RAPID",
+      "COUGH"
+    ]
+  },
+  "03": {
+    "name": "发热与感染",
+    "classes": {
+      "发热评估": [
+        "病程与年龄"
+      ]
+    },
+    "legacy": [
+      "NG143",
+      "F3",
+      "F6",
+      "F5",
+      "AAP",
+      "BABY"
+    ]
+  },
+  "04": {
+    "name": "消化系统",
+    "classes": {
+      "胃肠道表现": [
+        "腹痛与液体丢失"
+      ]
+    },
+    "legacy": [
+      "GI",
+      "CG84",
+      "PAIN",
+      "FLUID"
+    ]
+  },
+  "05": {
+    "name": "危险信号",
+    "classes": {
+      "紧急筛查": [
+        "全身危险表现"
+      ]
+    },
+    "legacy": [
+      "CN",
+      "IMCI",
+      "SEPSIS"
+    ]
+  },
+  "06": {
+    "name": "生命体征",
+    "classes": {
+      "测量限制": [
+        "年龄适用性"
+      ]
+    },
+    "legacy": [
+      "RATE",
+      "HR",
+      "BP",
+      "VITAL",
+      "SBP",
+      "SCHOOL"
+    ]
+  },
+  "07": {
+    "name": "IVD检测",
+    "classes": {
+      "检测适用性": [
+        "试剂与结果限制"
+      ]
+    },
+    "legacy": [
+      "KIT",
+      "FLU",
+      "RSV",
+      "GAS",
+      "IVDLIMIT",
+      "RSV_TEXT",
+      "FLU_TEXT",
+      "URINE"
+    ]
+  },
+  "08": {
+    "name": "就医与康复",
+    "classes": {
+      "就医后管理": [
+        "转介与随访"
+      ]
+    },
+    "legacy": [
+      "UTI",
+      "CARE",
+      "CHECK",
+      "RELAPSE",
+      "RETURN_TEXT"
+    ]
+  }
+}
