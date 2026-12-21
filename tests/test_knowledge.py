@@ -1,8 +1,10 @@
-import json, zipfile, sqlite3
+import json
+import zipfile
+import sqlite3
 from contextlib import closing
 from fastapi.testclient import TestClient
 from knowledge_base import library as kb
-from test_lifecycle import synthetic_pdf
+from test_lifecycle import synthetic_pdf, cleanup_engine as cleanup_engine
 import pytest
 
 
@@ -94,6 +96,10 @@ def test_library(tmp_path, monkeypatch, meta):
         assert not c.execute(
             "select 1 from terms where id like 'EXAMPLE-01-%'"
         ).fetchall()
+    record["review_status"] = "APPROVED"
+    file.write_text(json.dumps(record))
+    with pytest.raises(ValueError):
+        kb.build(db)
     record["review_status"] = "EXPIRED"
     file.write_text(json.dumps(record))
     kb.build(db)
@@ -125,3 +131,48 @@ def test_api(tmp_path, monkeypatch):
             )
         assert c.get("/api/kb/search?months=156").status_code == 422
         assert c.get("/api/kb/search?domain=09").status_code == 422
+
+
+def test_research_only(tmp_path):
+    db = tmp_path / "research.db"
+    kb.build(db)
+    assert not kb.search("没有发热也没有咳嗽", path=db)["hits"]
+    assert "腹泻" in kb.focus("没有发热但拉稀")
+    assert "发热" not in kb.focus("没有发热但拉稀")
+    hits = kb.search("发热", months=1, path=db, region="中国大陆")["hits"]
+    assert hits and all(x["citation"]["country"] in ("中国大陆", "全球") for x in hits)
+    for x in hits:
+        assert x["citation"]["chunk_hash"] == kb.sha(x["content"].encode())
+        assert not kb.prepare_import(x)["allowed"]
+        assert x["citation"]["version"] and x["citation"]["section"]
+
+
+def test_gold():
+    docs = kb.load(kb.ROOT.parent / "reports/sources.json")
+    ids = {x["chunk_id"] for x in docs["chunks"]}
+    for t in kb.load(kb.ROOT / "07_检索评测/金标.json"):
+        assert t["answer"] and set(t["expected"]).isdisjoint(t["forbidden"])
+        assert set(t["expected"] + t["forbidden"]) == ids
+
+
+def test_audited_snapshot():
+    audit = kb.load(kb.ROOT / "08_报告/逐项审计.json")
+    old = kb.load(kb.ROOT.parent / "reports/sources.json")
+    assert len(audit["文献"]) == len(old["documents"]) == 22
+    parts = {x["chunk_id"]: x for x in old["chunks"]}
+    assert len(audit["片段"]) == len(parts) == 39
+    for row in audit["文献"]:
+        doc = old["documents"][row["编号"]]
+        digest = kb.sha(
+            "\n".join(
+                x["content"] for x in parts.values() if x["document_id"] == row["编号"]
+            ).encode()
+        )
+        assert row["本地拼接指纹复算一致"] == doc["content_hash"] == digest
+        assert row["登记网址"] == doc["source_url"]
+        assert not row["允许自动转载"]
+    for row in audit["片段"]:
+        part = parts[row["编号"]]
+        assert row["指纹"] == kb.sha(part["content"].encode())
+        assert row["月龄"] == part["age_range"]
+        assert row["文献"] == part["document_id"]

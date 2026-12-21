@@ -1,6 +1,11 @@
 """Offline literature workbench. Never writes to the encounter or agent indexes."""
 
-import json, sqlite3, re, hashlib, zipfile, csv, os
+import json
+import sqlite3
+import re
+import hashlib
+import zipfile
+import csv
 from contextlib import closing
 from pathlib import Path
 from html.parser import HTMLParser
@@ -247,14 +252,14 @@ def collect():
         record = load(review)
         state = record["review_status"]
         if (
-            state not in ("PENDING_REVIEW", "APPROVED", "EXPIRED", "REJECTED")
+            state not in ("PENDING_REVIEW", "EXPIRED", "REJECTED")
             or record.get("document_id") != d["document_id"]
             or record["content_hash"] != d["content_hash"]
             or not record.get("reviewer")
             or not record.get("review_date")
             or record["version"] != d["version"]
         ):
-            raise ValueError("审核记录不完整或文献版本变更")
+            raise ValueError("审核记录不完整、版本变更或未验证的专业批准")
         d.update(
             review_status=state,
             reviewer=record["reviewer"],
@@ -366,10 +371,44 @@ def build(path=DB):
     return len(docs), len(parts), bool(model)
 
 
-def search(q="", domain="", months=None, path=DB):
+ALIASES = load(ROOT / "01_分类目录/同义词.json")
+
+
+def focus(query):
+    clauses = re.split(
+        r"[，,。；;！？]|但是|但|只是|而是|不过",
+        query.lower().replace("没测出来", "阴性"),
+    )
+    positive = [
+        re.split(r"没有|并无|未出现|没(?!测)|否认|不(?=发热|咳嗽|发烧)", c)[0]
+        for c in clauses
+    ]
+    q = " ".join(positive).strip()
+    return " ".join([q] + [v for k, v in ALIASES.items() if k in q]).strip()
+
+
+def prepare_import(hit):
+    """只返回契约预检，未接入外部审签验证器，永不写 Agent。"""
+    reasons = ["外部签名验证及生产发布未启用"]
+    if any(x.get("review_status") != "APPROVED" for x in (hit, hit["document"])):
+        reasons.append("缺少专业审核")
+    if not hit["document"].get("rights_confirmed"):
+        reasons.append("缺少使用授权")
+    if hit["effective_status"] != "VERIFIED":
+        reasons.append("有效性未确认")
+    return dict(
+        chunk_id=hit["chunk_id"],
+        citation=hit["citation"],
+        allowed=False,
+        reasons=reasons,
+    )
+
+
+def search(q="", domain="", months=None, path=DB, region=""):
+    expanded = focus(q)
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as c:
         docs = {k: json.loads(v) for k, v in c.execute("select * from documents")}
-        terms = tokens(q).split()
+        terms = tokens(expanded).split()
         words = ([w for w in terms if len(w) > 1] or terms)[:100]
         rank = (
             {
@@ -392,7 +431,7 @@ def search(q="", domain="", months=None, path=DB):
             else None
         )
         v = (
-            model.encode("为这个句子生成表示以用于检索相关文章：" + q)
+            model.encode("为这个句子生成表示以用于检索相关文章：" + expanded)
             if model
             else None
         )
@@ -405,16 +444,45 @@ def search(q="", domain="", months=None, path=DB):
             sim = (
                 float(model.np.frombuffer(vec, dtype="<f4") @ v) if model and vec else 0
             )
-            if q and key not in rank and sim < 0.62:
+            d = docs[doc]
+            if region and d["country"] not in (region, "全球"):
                 continue
             x = json.loads(meta)
+            tags = {t.lower() for t in x["topic"].split() if len(t) > 1}
+            matches = {t for t in tags if t in expanded}
+            literal = {
+                t for t in expanded.split() if len(t) >= 2 and t in x["content"].lower()
+            }
+            overlap = sum(w in x["content"].lower() for w in words if len(w) >= 2)
+            if q and (
+                not expanded
+                or ("四联" in expanded and "四联" not in x["content"])
+                or not (matches or literal or overlap >= 2 or sim >= 0.78)
+            ):
+                continue
+            score = (
+                sim
+                + 0.28 * rank.get(key, 0)
+                + 0.22 * len(matches)
+                + 0.18 * len(literal)
+                + 0.04 * min(6, overlap)
+            )
+            x["citation"] = dict(
+                document_id=doc,
+                source_url=d["source_url"],
+                country=d["country"],
+                version=d["version"],
+                age_range=[a, b],
+                section=x["section"],
+                page_number=x.get("page_number"),
+                content_hash=d["content_hash"],
+                chunk_hash=sha(x["content"].encode()),
+            )
             if x["review_status"] in ("REJECTED", "EXPIRED"):
                 x["rag_status"] = "已停用"
                 if q:
                     continue
-            hits.append(
-                dict(x, score=round(rank.get(key, 0) + sim, 4), document=docs[doc])
-            )
+            hits.append(dict(x, score=round(score, 4), document=docs[doc]))
         return dict(
             domains={
                 k: dict(
@@ -443,15 +511,17 @@ def page():
 def query(
     q: str = Query("", max_length=100),
     domain: str = "",
+    region: str = "",
     months: int | None = Query(None, ge=0, lt=156),
 ):
     if domain and domain not in DOM:
         raise HTTPException(422, "未知知识域")
-    return search(q.strip(), domain, months)
+    return search(q.strip(), domain, months, **({"region": region} if region else {}))
 
 
 if __name__ == "__main__":
-    import uvicorn, sys
+    import uvicorn
+    import sys
 
     print(build(), flush=True)
     if "--build" not in sys.argv:

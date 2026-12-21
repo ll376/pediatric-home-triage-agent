@@ -1,0 +1,1013 @@
+{
+ "n": 66,
+ "positive": 55,
+ "precision": 0.3090909090909091,
+ "recall": 0.9727272727272728,
+ "false_hits": 0,
+ "wrong": 112,
+ "age_errors": 0,
+ "rows": [
+  {
+   "query": "孩子总是夜里干咳",
+   "got": [
+    "COUGH"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "运动后咳嗽有痰",
+   "got": [
+    "COUGH",
+    "RELAPSE",
+    "AIR",
+    "KIT",
+    "RETURN_TEXT"
+   ],
+   "miss": [],
+   "wrong": [
+    "AIR",
+    "KIT",
+    "RELAPSE",
+    "RETURN_TEXT"
+   ],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "咳嗽需要观察呼吸费力吗",
+   "got": [
+    "AIR",
+    "KIT",
+    "RELAPSE",
+    "CN",
+    "FLU"
+   ],
+   "miss": [],
+   "wrong": [
+    "CN",
+    "FLU",
+    "KIT",
+    "RELAPSE"
+   ],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "静息时呼吸变快",
+   "got": [
+    "RAPID",
+    "VITAL",
+    "AIR",
+    "RATE",
+    "LUNG"
+   ],
+   "miss": [],
+   "wrong": [
+    "AIR",
+    "LUNG",
+    "VITAL"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "腹痛的位置",
+   "got": [
+    "PAIN",
+    "GI"
+   ],
+   "miss": [],
+   "wrong": [
+    "GI"
+   ],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "腹泻伴呕吐",
+   "got": [
+    "GI",
+    "CG84",
+    "FLUID"
+   ],
+   "miss": [],
+   "wrong": [
+    "FLUID"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "拉肚子脱水时尿量和饮水",
+   "got": [
+    "FLUID",
+    "GI"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "脱水时液体摄入和排尿",
+   "got": [
+    "FLUID",
+    "CARE",
+    "UTI",
+    "URINE",
+    "CG84"
+   ],
+   "miss": [],
+   "wrong": [
+    "CARE",
+    "URINE",
+    "UTI"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "拒奶和抽搐",
+   "got": [
+    "CN",
+    "IMCI"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "新生儿喂养困难",
+   "got": [
+    "NEO",
+    "COUGH"
+   ],
+   "miss": [],
+   "wrong": [
+    "COUGH"
+   ],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "未满三个月发热",
+   "got": [
+    "F3",
+    "BABY",
+    "HR",
+    "UTI",
+    "CARE"
+   ],
+   "miss": [],
+   "wrong": [
+    "CARE",
+    "HR",
+    "UTI"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "婴儿体温",
+   "got": [
+    "F6",
+    "NG143",
+    "AAP"
+   ],
+   "miss": [],
+   "wrong": [
+    "AAP",
+    "NG143"
+   ],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "发热持续天数",
+   "got": [
+    "F5",
+    "UTI",
+    "CARE",
+    "CN",
+    "NG143"
+   ],
+   "miss": [],
+   "wrong": [
+    "CARE",
+    "CN",
+    "NG143",
+    "UTI"
+   ],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "发热伴心率异常",
+   "got": [
+    "BP",
+    "AAP",
+    "HR",
+    "LUNG",
+    "CN"
+   ],
+   "miss": [],
+   "wrong": [
+    "AAP",
+    "CN",
+    "LUNG"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "血压与心率",
+   "got": [
+    "BP",
+    "VITAL",
+    "SEPSIS",
+    "HR"
+   ],
+   "miss": [],
+   "wrong": [
+    "HR",
+    "SEPSIS"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "学龄心率",
+   "got": [
+    "SCHOOL",
+    "VITAL",
+    "SEPSIS"
+   ],
+   "miss": [],
+   "wrong": [
+    "SEPSIS",
+    "VITAL"
+   ],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "收缩压",
+   "got": [
+    "SBP"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "血氧和呼吸频率",
+   "got": [
+    "AIR",
+    "SEPSIS",
+    "VITAL",
+    "SCHOOL",
+    "CN"
+   ],
+   "miss": [],
+   "wrong": [
+    "CN",
+    "SCHOOL",
+    "VITAL"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "发热儿童夜间复诊",
+   "got": [
+    "CHECK",
+    "RELAPSE",
+    "BP",
+    "CARE",
+    "KIT"
+   ],
+   "miss": [],
+   "wrong": [
+    "BP",
+    "KIT",
+    "RELAPSE"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "甲流抗原阴性",
+   "got": [
+    "FLU",
+    "KIT",
+    "FLU_TEXT",
+    "RSV_TEXT",
+    "RSV"
+   ],
+   "miss": [],
+   "wrong": [
+    "KIT",
+    "RSV",
+    "RSV_TEXT"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "RSV抗原和核酸",
+   "got": [
+    "RSV",
+    "RSV_TEXT",
+    "KIT",
+    "FLU",
+    "CN"
+   ],
+   "miss": [],
+   "wrong": [
+    "CN",
+    "FLU",
+    "KIT"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "新冠抗原自测",
+   "got": [
+    "IVDLIMIT",
+    "KIT",
+    "RSV",
+    "FLU",
+    "RSV_TEXT"
+   ],
+   "miss": [],
+   "wrong": [
+    "FLU",
+    "RSV",
+    "RSV_TEXT"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "咽痛链球菌",
+   "got": [
+    "GAS"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "尿痛尿频",
+   "got": [
+    "UTI",
+    "URINE"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "糖尿病血酮",
+   "got": [
+    "DM"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "发热伴免疫病史",
+   "got": [
+    "AAP",
+    "LUNG",
+    "F5",
+    "UTI",
+    "CARE"
+   ],
+   "miss": [],
+   "wrong": [
+    "CARE",
+    "F5",
+    "LUNG",
+    "UTI"
+   ],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "咳嗽康复后复发",
+   "got": [
+    "RELAPSE",
+    "RETURN_TEXT",
+    "KIT",
+    "AIR",
+    "COUGH"
+   ],
+   "miss": [],
+   "wrong": [
+    "AIR",
+    "COUGH",
+    "KIT"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "呼吸困难需要就医吗",
+   "got": [
+    "CN",
+    "AIR",
+    "FLU",
+    "RSV",
+    "KIT"
+   ],
+   "miss": [],
+   "wrong": [
+    "FLU",
+    "KIT",
+    "RSV"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "婴幼儿喘息与血氧",
+   "got": [
+    "NG9",
+    "RSV",
+    "SEPSIS",
+    "AIR",
+    "COUGH"
+   ],
+   "miss": [],
+   "wrong": [
+    "AIR",
+    "COUGH",
+    "RSV",
+    "SEPSIS"
+   ],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "试剂抗原四联适用年龄",
+   "got": [
+    "KIT"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "拉稀又吐了",
+   "got": [
+    "GI",
+    "CG84",
+    "FLUID",
+    "CN"
+   ],
+   "miss": [],
+   "wrong": [
+    "CN",
+    "FLUID"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "肚子疼在哪儿",
+   "got": [
+    "PAIN"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "小便变少喝不进水",
+   "got": [
+    "FLUID",
+    "IMCI",
+    "CN",
+    "CG84",
+    "NG143"
+   ],
+   "miss": [],
+   "wrong": [
+    "CN",
+    "NG143"
+   ],
+   "precision": 0.6,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "喘气比平时快",
+   "got": [
+    "RAPID",
+    "AIR",
+    "CN",
+    "KIT",
+    "RSV"
+   ],
+   "miss": [],
+   "wrong": [
+    "AIR",
+    "CN",
+    "KIT",
+    "RSV"
+   ],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "数呼吸次数",
+   "got": [
+    "RATE",
+    "VITAL",
+    "AIR",
+    "LUNG",
+    "NG143"
+   ],
+   "miss": [],
+   "wrong": [
+    "AIR",
+    "LUNG",
+    "NG143"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "宝宝发烧",
+   "got": [
+    "BABY",
+    "UTI",
+    "F5",
+    "RELAPSE",
+    "NG143"
+   ],
+   "miss": [
+    "F3"
+   ],
+   "wrong": [
+    "F5",
+    "NG143",
+    "RELAPSE",
+    "UTI"
+   ],
+   "precision": 0.2,
+   "recall": 0.5,
+   "age_errors": 0
+  },
+  {
+   "query": "没有发烧，只是咳嗽有痰",
+   "got": [
+    "COUGH",
+    "RELAPSE",
+    "AIR",
+    "KIT",
+    "RETURN_TEXT"
+   ],
+   "miss": [],
+   "wrong": [
+    "AIR",
+    "KIT",
+    "RELAPSE",
+    "RETURN_TEXT"
+   ],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "没有咳嗽但拉肚子",
+   "got": [
+    "GI",
+    "CG84",
+    "FLUID"
+   ],
+   "miss": [],
+   "wrong": [
+    "FLUID"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "没吐，肚脐附近痛",
+   "got": [
+    "GI",
+    "PAIN"
+   ],
+   "miss": [],
+   "wrong": [
+    "GI"
+   ],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "反复发烧咳嗽又加重",
+   "got": [
+    "RELAPSE",
+    "RETURN_TEXT",
+    "LUNG",
+    "CARE",
+    "KIT"
+   ],
+   "miss": [],
+   "wrong": [
+    "CARE",
+    "KIT",
+    "LUNG"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "没有腹泻，尿频尿痛",
+   "got": [
+    "UTI",
+    "URINE"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "咽喉疼要查链球菌吗",
+   "got": [
+    "GAS"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "发烧后怎么照顾",
+   "got": [
+    "CARE",
+    "CHECK",
+    "UTI",
+    "NG143",
+    "RELAPSE"
+   ],
+   "miss": [],
+   "wrong": [
+    "NG143",
+    "RELAPSE",
+    "UTI"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "发热伴免疫问题",
+   "got": [
+    "AAP",
+    "UTI",
+    "CN",
+    "RELAPSE",
+    "FLU"
+   ],
+   "miss": [],
+   "wrong": [
+    "CN",
+    "FLU",
+    "RELAPSE",
+    "UTI"
+   ],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "四联试剂最低月龄",
+   "got": [],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.0,
+   "recall": null,
+   "age_errors": 0
+  },
+  {
+   "query": "四合一试纸",
+   "got": [
+    "KIT"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "流感快检没测出来",
+   "got": [
+    "FLU",
+    "KIT",
+    "RSV",
+    "IVDLIMIT",
+    "FLU_TEXT"
+   ],
+   "miss": [],
+   "wrong": [
+    "IVDLIMIT",
+    "KIT",
+    "RSV"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "鼻病毒以外的RSV核酸",
+   "got": [
+    "RSV_TEXT",
+    "RSV",
+    "KIT",
+    "CN",
+    "AIR"
+   ],
+   "miss": [],
+   "wrong": [
+    "AIR",
+    "CN",
+    "KIT"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "小朋友尿尿疼",
+   "got": [
+    "UTI",
+    "URINE"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "疑似脓毒症收缩压",
+   "got": [
+    "SBP",
+    "SEPSIS"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "刚满两个月吃奶情况",
+   "got": [
+    "COUGH"
+   ],
+   "miss": [
+    "IMCI"
+   ],
+   "wrong": [
+    "COUGH"
+   ],
+   "precision": 0.0,
+   "recall": 0.0,
+   "age_errors": 0
+  },
+  {
+   "query": "湿咳与进食",
+   "got": [
+    "COUGH",
+    "RELAPSE",
+    "AIR",
+    "KIT",
+    "LUNG"
+   ],
+   "miss": [],
+   "wrong": [
+    "AIR",
+    "KIT",
+    "LUNG",
+    "RELAPSE"
+   ],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "不发热，呼吸吃力",
+   "got": [
+    "CN",
+    "RSV",
+    "AIR",
+    "RATE",
+    "KIT"
+   ],
+   "miss": [],
+   "wrong": [
+    "KIT",
+    "RATE",
+    "RSV"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "血酮监测和血糖",
+   "got": [
+    "DM"
+   ],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.2,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "恢复后又开始发烧",
+   "got": [
+    "RELAPSE",
+    "RETURN_TEXT",
+    "UTI",
+    "AAP",
+    "CN"
+   ],
+   "miss": [],
+   "wrong": [
+    "AAP",
+    "CN",
+    "UTI"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  },
+  {
+   "query": "帮我订火车票",
+   "got": [],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.0,
+   "recall": null,
+   "age_errors": 0
+  },
+  {
+   "query": "附近餐馆",
+   "got": [],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.0,
+   "recall": null,
+   "age_errors": 0
+  },
+  {
+   "query": "设计海报配色",
+   "got": [],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.0,
+   "recall": null,
+   "age_errors": 0
+  },
+  {
+   "query": "天气预报",
+   "got": [],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.0,
+   "recall": null,
+   "age_errors": 0
+  },
+  {
+   "query": "如何种植番茄",
+   "got": [],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.0,
+   "recall": null,
+   "age_errors": 0
+  },
+  {
+   "query": "下载电子发票",
+   "got": [],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.0,
+   "recall": null,
+   "age_errors": 0
+  },
+  {
+   "query": "量子物理",
+   "got": [],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.0,
+   "recall": null,
+   "age_errors": 0
+  },
+  {
+   "query": "作业怎么写",
+   "got": [],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.0,
+   "recall": null,
+   "age_errors": 0
+  },
+  {
+   "query": "没有咳嗽也没有发烧",
+   "got": [],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.0,
+   "recall": null,
+   "age_errors": 0
+  },
+  {
+   "query": "没有腹泻",
+   "got": [],
+   "miss": [],
+   "wrong": [],
+   "precision": 0.0,
+   "recall": null,
+   "age_errors": 0
+  },
+  {
+   "query": "没有发热但一直吐",
+   "got": [
+    "GI",
+    "CN",
+    "CG84",
+    "FLUID"
+   ],
+   "miss": [],
+   "wrong": [
+    "CN",
+    "FLUID"
+   ],
+   "precision": 0.4,
+   "recall": 1.0,
+   "age_errors": 0
+  }
+ ]
+}
